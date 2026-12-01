@@ -20,7 +20,24 @@ function getStoredAnalyses(): FacialAnalysis[] {
     localStorage.removeItem('cephametrix_analyses_v2');
 
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: FacialAnalysis[] = JSON.parse(raw);
+      return parsed.map((item) => {
+        if (!item.doctorId) {
+          const seed = INITIAL_ANALYSES.find((init) => init.id === item.id);
+          if (seed) {
+            return {
+              ...item,
+              doctorId: seed.doctorId,
+              doctorName: seed.doctorName,
+              institution: seed.institution,
+              isApproved: item.isApproved ?? seed.isApproved,
+            };
+          }
+        }
+        return item;
+      });
+    }
   } catch (e) {
     console.warn('Failed to parse cached analyses from localStorage', e);
   }
@@ -31,7 +48,17 @@ function saveStoredAnalyses(analyses: FacialAnalysis[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(analyses));
   } catch (e) {
-    console.warn('Failed to persist analyses to localStorage', e);
+    // Handle localStorage ~5MB quota overflow gracefully by trimming older entries
+    try {
+      const trimmed = analyses.slice(0, 6).map((item, idx) =>
+        idx === 0 || !item.imageUrl?.startsWith('data:')
+          ? item
+          : { ...item, imageUrl: '' }
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+    } catch (innerErr) {
+      console.warn('Failed to persist analyses to localStorage', innerErr);
+    }
   }
 }
 

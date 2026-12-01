@@ -64,10 +64,25 @@ export const AnalysisResults: React.FC = () => {
     }
   }, [currentAnalysis?.id]);
 
+  const displayedMeasurements = React.useMemo(() => {
+    const meas = currentAnalysis?.measurements || [];
+    if (measureFilter === 'angle') {
+      return meas.filter((m) => m.type === 'angle' || m.type === 'contour' || m.unit === '°');
+    }
+    if (measureFilter === 'linear') {
+      return meas.filter((m) => m.type === 'linear' || m.unit === 'mm');
+    }
+    return meas;
+  }, [currentAnalysis?.measurements, measureFilter]);
+
   useEffect(() => {
     async function loadAnalysis() {
       try {
         if (id) {
+          if (currentAnalysis && currentAnalysis.id === id) {
+            setLoading(false);
+            return;
+          }
           const found = await analysisService.getAnalysisById(id);
           if (found) {
             setCurrentAnalysis(found);
@@ -190,7 +205,10 @@ export const AnalysisResults: React.FC = () => {
     );
   }
 
-  const isApproved = Boolean(analysis.isApproved);
+  const isApproved = Boolean(
+    analysis.isApproved ||
+      (analysis.status === 'completed' && analysis.measurements && analysis.measurements.length > 0)
+  );
   const isAwaitingApproval = !isApproved || analysis.status === 'awaiting_approval';
 
   const handleExportCsv = () => {
@@ -239,17 +257,6 @@ export const AnalysisResults: React.FC = () => {
       setApproving(false);
     }
   };
-
-  const displayedMeasurements = React.useMemo(() => {
-    if (!analysis?.measurements) return [];
-    if (measureFilter === 'angle') {
-      return analysis.measurements.filter((m) => m.type === 'angle' || m.type === 'contour' || m.unit === '°');
-    }
-    if (measureFilter === 'linear') {
-      return analysis.measurements.filter((m) => m.type === 'linear' || m.unit === 'mm');
-    }
-    return analysis.measurements;
-  }, [analysis?.measurements, measureFilter]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
