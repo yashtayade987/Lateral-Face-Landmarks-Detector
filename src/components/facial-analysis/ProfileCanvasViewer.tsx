@@ -155,17 +155,12 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     const all = Object.values(activeAnalysis.landmarks || {});
     const hasRoboflow = all.some((lm) => ROBOFLOW_KEYS.has(lm.id) && lm.id !== 'N');
     const hasCanonical = all.some((lm) => CANONICAL_KEYS.has(lm.id));
-    const targetSet = hasRoboflow
+    return hasRoboflow
       ? all.filter((lm) => ROBOFLOW_KEYS.has(lm.id))
       : hasCanonical
       ? all.filter((lm) => CANONICAL_KEYS.has(lm.id))
       : all;
-
-    if (viewerSettings.showOnlySelectedMarkers && activeMeasurement) {
-      return targetSet.filter((lm) => activeLandmarkKeys.has(lm.id));
-    }
-    return targetSet;
-  }, [activeAnalysis.landmarks, viewerSettings.showOnlySelectedMarkers, activeMeasurement, activeLandmarkKeys]);
+  }, [activeAnalysis.landmarks]);
 
   // Filtered contours
   const displayedContours = useMemo(() => {
@@ -707,15 +702,6 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
               <span>Manually Corrected</span>
             </span>
           )}
-
-          {activeMeasurement && (
-            <button
-              onClick={toggleShowOnlySelectedMarkers}
-              className="text-[11px] font-semibold text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300 underline underline-offset-2"
-            >
-              {viewerSettings.showOnlySelectedMarkers ? 'Show all markers' : 'Isolate measure'}
-            </button>
-          )}
         </div>
       </div>
 
@@ -790,155 +776,20 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
               />
             )}
 
-            {/* 1. Contour Paths Layer (Nasal Dorsum, Forehead Glabella) */}
-            {viewerSettings.showContours && (
-              <g className="contours-layer" pointerEvents="none">
-                {displayedContours.map((cp) => {
-                  const isCurSelected = activeMeasurement?.id === cp.id;
-                  const pts = cp.points
-                    .map((p) => `${p.x * width},${p.y * height}`)
-                    .join(' ');
-
-                  return (
-                    <polyline
-                      key={cp.id}
-                      points={pts}
-                      fill="none"
-                      stroke={cp.color}
-                      strokeWidth={isCurSelected ? 3.5 : 2}
-                      strokeDasharray={isCurSelected ? 'none' : '4 3'}
-                      opacity={isCurSelected ? 1 : 0.6}
-                      className={
-                        isCurSelected
-                          ? 'filter drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]'
-                          : ''
-                      }
-                    />
-                  );
-                })}
-              </g>
-            )}
-
-            {/* 2. Measurement Vectors & Reference Lines Layer */}
-            {viewerSettings.showMeasurementLines && (
-              <g className="measurement-lines-layer" pointerEvents="none">
-                {/* A. Reference Lines for Active Measurement */}
-                {activeMeasurement?.referenceLines?.map((line, idx) => {
-                  const p1 = getCoords(line.start);
-                  const p2 = getCoords(line.end);
-                  if (!p1 || !p2) return null;
-
-                  return (
-                    <line
-                      key={`${line.start}-${line.end}-${idx}`}
-                      x1={p1.x}
-                      y1={p1.y}
-                      x2={p2.x}
-                      y2={p2.y}
-                      stroke={line.color || '#38bdf8'}
-                      strokeWidth={2.5}
-                      strokeDasharray={line.style === 'dashed' ? '6 4' : 'none'}
-                      strokeLinecap="round"
-                      opacity={0.95}
-                      className="filter drop-shadow-[0_0_6px_rgba(56,189,248,0.7)]"
-                    />
-                  );
-                })}
-
-                {/* B. Profile Angle (G - Sn - Pog') Vector Overlay */}
-                {selectedMeasurementId === 'profile_angle' && (() => {
-                  const g = getCoords('G') || getCoords('GLA');
-                  const sn = getCoords('Sn') || getCoords('SN');
-                  const pog = getCoords('Pog_prime') || getCoords('POG');
-                  if (!g || !sn || !pog) return null;
-
-                  return (
-                    <g>
-                      <line x1={g.x} y1={g.y} x2={sn.x} y2={sn.y} stroke="#38bdf8" strokeWidth="2.5" />
-                      <line x1={sn.x} y1={sn.y} x2={pog.x} y2={pog.y} stroke="#38bdf8" strokeWidth="2.5" />
-                      <circle cx={sn.x} cy={sn.y} r={14} fill="none" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="3 3" opacity={0.8} />
-                      <text
-                        x={sn.x - 50}
-                        y={sn.y + 5}
-                        fill="#38bdf8"
-                        fontSize="14"
-                        fontWeight="bold"
-                        fontFamily="monospace"
-                        className="drop-shadow-md"
-                      >
-                        {activeMeasurement?.value}°
-                      </text>
-                    </g>
-                  );
-                })()}
-
-                {/* C. Nasolabial Angle (Cm - Sn - Ls) Vector Overlay */}
-                {selectedMeasurementId === 'nasolabial_angle' && (() => {
-                  const cm = getCoords('Cm') || getCoords('CM');
-                  const sn = getCoords('Sn') || getCoords('SN');
-                  const ls = getCoords('Ls') || getCoords('ULA');
-                  if (!cm || !sn || !ls) return null;
-
-                  return (
-                    <g>
-                      <line x1={cm.x} y1={cm.y} x2={sn.x} y2={sn.y} stroke="#0d9488" strokeWidth="2.5" />
-                      <line x1={sn.x} y1={sn.y} x2={ls.x} y2={ls.y} stroke="#0d9488" strokeWidth="2.5" />
-                      <path
-                        d={`M ${cm.x - 12} ${cm.y} Q ${sn.x} ${sn.y} ${ls.x - 10} ${ls.y}`}
-                        fill="none"
-                        stroke="#0d9488"
-                        strokeWidth="2"
-                        strokeDasharray="2 2"
-                      />
-                      <text
-                        x={sn.x + 18}
-                        y={sn.y + 4}
-                        fill="#2dd4bf"
-                        fontSize="14"
-                        fontWeight="bold"
-                        fontFamily="monospace"
-                        className="drop-shadow-md"
-                      >
-                        {activeMeasurement?.value}°
-                      </text>
-                    </g>
-                  );
-                })()}
-              </g>
-            )}
-
-            {/* 3. Anatomical Landmark Nodes Layer */}
+            {/* Only display landmark markers on the profile image (no labels, lines, or contours) */}
             {viewerSettings.showLandmarks && (
               <g className="landmarks-nodes-layer">
                 {displayedLandmarks.map((lm) => {
                   const coords = getCoords(lm.id);
                   if (!coords) return null;
 
-                  const isActive = activeLandmarkKeys.has(lm.id);
                   const isHovered = hoveredPoint?.id === lm.id;
                   const isDraggingThis = draggingLandmarkKey === lm.id;
-                  const isUncertain = lm.isUncertain || lm.status === 'uncertain' || (lm.confidence !== undefined && lm.confidence < 0.8);
-                  const isCorrected = lm.isManuallyCorrected;
 
-                  // Section 5 Visual distinction:
-                  // Untouched AI predictions: cyan circle (#06b6d4)
-                  // Doctor-edited: amber diamond (#f59e0b)
-                  // Low-confidence or flagged: distinct warning indicator (#ef4444)
-                  const markerColor = isCorrected
-                    ? '#f59e0b'
-                    : isUncertain
-                    ? '#ef4444'
-                    : isActive
-                    ? '#38bdf8'
-                    : '#06b6d4';
-
-                  const outerStrokeColor = isCorrected
-                    ? '#d97706'
-                    : isUncertain
-                    ? '#b91c1c'
-                    : '#ffffff';
-
-                  const diamondRadius = isDraggingThis ? 9 : isActive ? 8 : isHovered ? 7.5 : 6;
+                  // Small ~5px screen-space circular markers scaled to the SVG viewBox
+                  const uiScale = Math.max(0.55, Math.max(width, height) / 620);
+                  const markerRadius = (isDraggingThis ? 3.4 : isHovered ? 3.1 : 2.3) * uiScale;
+                  const strokeW = (isDraggingThis || isHovered ? 1.1 : 0.85) * uiScale;
 
                   return (
                     <g
@@ -949,133 +800,25 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                       onPointerDown={(e) => handleLandmarkPointerDown(e, lm)}
                       onContextMenu={(e) => handleLandmarkContextMenu(e, lm)}
                     >
-                      {/* Pulsing ring for active measurement landmarks */}
-                      {isActive && (
-                        <circle
-                          cx={coords.x}
-                          cy={coords.y}
-                          r={14}
-                          fill="none"
-                          stroke={markerColor}
-                          strokeWidth="2"
-                          opacity="0.8"
-                          className="animate-ping origin-center"
-                        />
-                      )}
-
-                      {/* Dragging crosshair guidance lines */}
-                      {isDraggingThis && (
-                        <g opacity="0.6">
-                          <line
-                            x1={0}
-                            y1={coords.y}
-                            x2={width}
-                            y2={coords.y}
-                            stroke="#38bdf8"
-                            strokeWidth="1"
-                            strokeDasharray="4 4"
-                          />
-                          <line
-                            x1={coords.x}
-                            y1={0}
-                            x2={coords.x}
-                            y2={height}
-                            stroke="#38bdf8"
-                            strokeWidth="1"
-                            strokeDasharray="4 4"
-                          />
-                        </g>
-                      )}
-
-                      {/* Trace line from original Gemini prediction to current doctor position */}
-                      {isCorrected && lm.originalGemini && (
-                        <g opacity="0.45" pointerEvents="none">
-                          <line
-                            x1={lm.originalGemini.pixelX ?? lm.originalGemini.x * width}
-                            y1={lm.originalGemini.pixelY ?? lm.originalGemini.y * height}
-                            x2={coords.x}
-                            y2={coords.y}
-                            stroke="#f59e0b"
-                            strokeWidth="1.2"
-                            strokeDasharray="2 2"
-                          />
-                          <circle
-                            cx={lm.originalGemini.pixelX ?? lm.originalGemini.x * width}
-                            cy={lm.originalGemini.pixelY ?? lm.originalGemini.y * height}
-                            r={3}
-                            fill="none"
-                            stroke="#06b6d4"
-                            strokeWidth="1"
-                          />
-                        </g>
-                      )}
-
-                      {/* Doctor-edited: Amber diamond shape */}
-                      {isCorrected ? (
-                        <polygon
-                          points={`${coords.x},${coords.y - diamondRadius} ${coords.x + diamondRadius},${coords.y} ${coords.x},${coords.y + diamondRadius} ${coords.x - diamondRadius},${coords.y}`}
-                          fill="#f59e0b"
-                          fillOpacity={0.95}
-                          stroke={outerStrokeColor}
-                          strokeWidth={isActive || isHovered || isDraggingThis ? 2.5 : 1.5}
-                          className="transition-all duration-75 shadow-md"
-                        />
-                      ) : (
-                        /* Untouched AI prediction: Cyan circle */
-                        <circle
-                          cx={coords.x}
-                          cy={coords.y}
-                          r={isDraggingThis ? 9 : isActive ? 8 : isHovered ? 7.5 : 5.5}
-                          fill={markerColor}
-                          fillOpacity={0.95}
-                          stroke={outerStrokeColor}
-                          strokeWidth={isActive || isHovered || isDraggingThis ? 2.5 : 1.5}
-                          strokeDasharray={isUncertain ? '3 2' : 'none'}
-                          className="transition-all duration-75 shadow-md"
-                        />
-                      )}
-
-                      {/* Inner dot */}
+                      {/* Uniform small circular marker (same appearance for AI-predicted and repositioned landmarks) */}
                       <circle
                         cx={coords.x}
                         cy={coords.y}
-                        r={1.8}
-                        fill="#ffffff"
+                        r={markerRadius}
+                        fill="#06b6d4"
+                        fillOpacity={0.95}
+                        stroke="#ffffff"
+                        strokeWidth={strokeW}
+                        className="transition-all duration-75"
                       />
 
-                      {/* Warning badge for uncertain / low confidence */}
-                      {isUncertain && (
-                        <g transform={`translate(${coords.x + 4}, ${coords.y - 12})`} pointerEvents="none">
-                          <circle cx="4" cy="4" r="5" fill="#ef4444" stroke="#ffffff" strokeWidth="1" />
-                          <text x="4" y="6.5" fill="#ffffff" fontSize="7" fontWeight="bold" textAnchor="middle">!</text>
-                        </g>
-                      )}
-
-                      {/* Landmark Name Label */}
-                      {viewerSettings.showLabels && (
-                        <g transform={`translate(${coords.x + 8}, ${coords.y - 6})`}>
-                          <rect
-                            x="-2"
-                            y="-11"
-                            width={lm.abbreviation.length * 9 + 8}
-                            height="15"
-                            rx="3"
-                            fill="rgba(15, 23, 42, 0.88)"
-                            stroke={isCorrected ? '#10b981' : isActive ? '#38bdf8' : 'rgba(255,255,255,0.2)'}
-                            strokeWidth="0.8"
-                          />
-                          <text
-                            x="2"
-                            y="0"
-                            fill={isCorrected ? '#34d399' : isActive ? '#38bdf8' : '#e2e8f0'}
-                            fontSize="11"
-                            fontWeight="bold"
-                            fontFamily="monospace"
-                          >
-                            {lm.abbreviation}
-                          </text>
-                        </g>
-                      )}
+                      {/* Tiny center pinhole */}
+                      <circle
+                        cx={coords.x}
+                        cy={coords.y}
+                        r={0.75 * uiScale}
+                        fill="#ffffff"
+                      />
                     </g>
                   );
                 })}
