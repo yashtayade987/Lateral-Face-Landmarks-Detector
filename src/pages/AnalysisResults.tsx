@@ -427,7 +427,9 @@ export const AnalysisResults: React.FC = () => {
               </p>
             </div>
             <span className="text-xs font-mono font-medium px-2.5 py-0.5 rounded-tag bg-bone text-indigo-ink border border-fog/60">
-              {analysis.detectedLandmarksCount || Object.keys(analysis.landmarks || {}).length} Landmark Markers
+              {isApproved
+                ? `${analysis.detectedLandmarksCount || Object.keys(analysis.landmarks || {}).length} Points • ${Object.keys(analysis.contourPaths || {}).length || 8} Contours`
+                : `${analysis.detectedLandmarksCount || Object.keys(analysis.landmarks || {}).length} Landmark Markers`}
             </span>
           </div>
 

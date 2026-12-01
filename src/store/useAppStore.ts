@@ -48,12 +48,12 @@ interface AppState {
 
 const DEFAULT_VIEWER_SETTINGS: ViewerSettings = {
   showLandmarks: true,
-  showLabels: false,
-  showMeasurementLines: false,
-  showContours: false,
+  showLabels: true,
+  showMeasurementLines: true,
+  showContours: true,
   showGrid: false,
-  showUncertainLandmarks: false,
-  showOnlySelectedMarkers: false,
+  showUncertainLandmarks: true,
+  showOnlySelectedMarkers: true,
   zoom: 1,
   pan: { x: 0, y: 0 },
   brightness: 100,
@@ -62,7 +62,7 @@ const DEFAULT_VIEWER_SETTINGS: ViewerSettings = {
 
 export const useAppStore = create<AppState>((set) => ({
   currentAnalysis: null,
-  selectedMeasurementId: null,
+  selectedMeasurementId: 'profile_angle',
   hoveredLandmarkKey: null,
   selectedLandmarkKey: null,
   viewerSettings: { ...DEFAULT_VIEWER_SETTINGS },
