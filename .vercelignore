@@ -1,0 +1,8 @@
+backend/
+video/
+dist/
+.pytest_cache/
+scratch_*
+*.db
+README.md
+DESIGN.md

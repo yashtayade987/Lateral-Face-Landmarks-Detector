@@ -1,0 +1,343 @@
+import React, { useState, useRef, useCallback } from 'react';
+import {
+  UploadCloud,
+  FileImage,
+  Trash2,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  Sparkles,
+  Camera,
+  Info
+} from 'lucide-react';
+import { Button } from '../common/Button';
+import { SAMPLE_PROFILE_SVG } from '../../assets/sampleProfiles';
+import { CameraCaptureModal } from './CameraCaptureModal';
+import { cn } from '../../utils/cn';
+
+export interface UploadedImageData {
+  file?: File;
+  previewUrl: string;
+  name: string;
+  sizeKb: number;
+  dimensions: { width: number; height: number };
+  isSample?: boolean;
+}
+
+export interface ImageUploaderProps {
+  image: UploadedImageData | null;
+  onImageChange: (data: UploadedImageData | null) => void;
+  className?: string;
+}
+
+export const ImageUploader: React.FC<ImageUploaderProps> = ({
+  image,
+  onImageChange,
+  className
+}) => {
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+  const MAX_SIZE_MB = 15;
+
+  const processFile = useCallback((file: File) => {
+    setErrorMessage(null);
+
+    // Validate type
+    if (!ACCEPTED_TYPES.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|webp|svg)$/i)) {
+      setErrorMessage('Unsupported file format. Please upload a lateral facial profile in JPG, PNG, or WebP format.');
+      return;
+    }
+
+    // Validate size
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      setErrorMessage(`File exceeds ${MAX_SIZE_MB}MB limit. Please upload a compressed clinical photograph.`);
+      return;
+    }
+
+    // Simulate upload progress
+    setUploadProgress(10);
+    const interval = setInterval(() => {
+      setUploadProgress((p) => {
+        if (!p || p >= 90) {
+          clearInterval(interval);
+          return 90;
+        }
+        return p + 25;
+      });
+    }, 80);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const url = e.target?.result as string;
+      const img = new Image();
+      img.onload = () => {
+        clearInterval(interval);
+        setUploadProgress(100);
+        setTimeout(() => {
+          setUploadProgress(null);
+          onImageChange({
+            file,
+            previewUrl: url,
+            name: file.name,
+            sizeKb: Math.round(file.size / 1024),
+            dimensions: { width: img.naturalWidth || 800, height: img.naturalHeight || 1000 },
+            isSample: false
+          });
+        }, 200);
+      };
+      img.src = url;
+    };
+    reader.readAsDataURL(file);
+  }, [onImageChange]);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      processFile(e.dataTransfer.files[0]);
+    }
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      processFile(e.target.files[0]);
+    }
+  };
+
+  const handleLoadSample = () => {
+    onImageChange({
+      previewUrl: SAMPLE_PROFILE_SVG,
+      name: 'Kerala_Preschool_Standard_Profile_083.jpg',
+      sizeKb: 1240,
+      dimensions: { width: 800, height: 1000 },
+      isSample: true
+    });
+  };
+
+  return (
+    <div className={cn('space-y-3', className)}>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+        onChange={handleFileSelect}
+        className="hidden"
+      />
+
+      {/* When no image is uploaded */}
+      {!image && (
+        <div
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          className={cn(
+            'group relative flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed transition-all cursor-pointer select-none text-center',
+            isDragging
+              ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/30'
+              : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60'
+          )}
+        >
+          {uploadProgress !== null ? (
+            <div className="w-full max-w-xs space-y-2 py-6">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span>Reading & Validating Image...</span>
+                <span>{uploadProgress}%</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full bg-sky-600 dark:bg-sky-500 transition-all duration-150"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-400">Simulating client-side buffer preparation</p>
+            </div>
+          ) : (
+            <>
+              <div className="w-14 h-14 mb-4 rounded-2xl bg-sky-50 dark:bg-sky-950/60 border border-sky-100 dark:border-sky-900 text-sky-600 dark:text-sky-400 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                <UploadCloud className="w-7 h-7" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-1">
+                Upload Lateral Facial Profile Photograph
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-4">
+                Drag and drop your clinical photograph here, or browse files from your computer.
+                Supports JPG, PNG, WebP up to 15MB.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button type="button" variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
+                  Browse Files
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsCameraOpen(true);
+                  }}
+                >
+                  <Camera className="w-3.5 h-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
+                  Capture with Camera
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleLoadSample();
+                  }}
+                  className="border-dashed"
+                >
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
+                  Load Sample Research Photograph
+                </Button>
+              </div>
+            </>
+          )}
+
+          {errorMessage && (
+            <div className="mt-4 flex items-center gap-1.5 text-xs text-rose-600 bg-rose-50 dark:bg-rose-950/50 p-2 rounded-lg border border-rose-200">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* When image preview is ready */}
+      {image && (
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+          <div className="flex flex-col md:flex-row items-center gap-6 p-5">
+            {/* Image Preview Box */}
+            <div className="relative w-44 h-56 rounded-xl bg-slate-900 border border-slate-700/60 overflow-hidden flex-shrink-0 flex items-center justify-center group shadow-md">
+              <img
+                src={image.previewUrl}
+                alt="Uploaded Profile Preview"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="bg-white/90 text-xs h-7 px-2"
+                >
+                  Change
+                </Button>
+              </div>
+            </div>
+
+            {/* Metadata & Actions */}
+            <div className="flex-1 min-w-0 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                      {image.name}
+                    </h4>
+                    {image.isSample && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+                        Research Sample
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Ready for facial soft-tissue landmark extraction
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsCameraOpen(true)}
+                    title="Capture new photograph with camera"
+                  >
+                    <Camera className="w-3.5 h-3.5 mr-1" />
+                    Camera
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Replace photograph"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 mr-1" />
+                    Replace
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onImageChange(null)}
+                    title="Remove photograph"
+                    className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Technical Specifications Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                  <span className="text-[10px] text-slate-400 block">Dimensions</span>
+                  <strong className="text-slate-800 dark:text-slate-200">
+                    {image.dimensions.width} × {image.dimensions.height}px
+                  </strong>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                  <span className="text-[10px] text-slate-400 block">File Size</span>
+                  <strong className="text-slate-800 dark:text-slate-200">
+                    {image.sizeKb > 1024 ? `${(image.sizeKb / 1024).toFixed(1)} MB` : `${image.sizeKb} KB`}
+                  </strong>
+                </div>
+                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                  <span className="text-[10px] text-slate-400 block">Aspect Ratio</span>
+                  <strong className="text-slate-800 dark:text-slate-200">
+                    {(image.dimensions.width / image.dimensions.height).toFixed(2)} : 1
+                  </strong>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Format verified for orthodontic lateral profile photogrammetry.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Webcam Capture Modal */}
+      <CameraCaptureModal
+        isOpen={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        onCapture={(capturedData) => {
+          onImageChange(capturedData);
+        }}
+      />
+    </div>
+  );
+};
+

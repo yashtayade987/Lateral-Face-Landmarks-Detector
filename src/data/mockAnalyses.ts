@@ -1,0 +1,116 @@
+import { FacialAnalysis } from '../types/analysis';
+import { INITIAL_PATIENTS } from './mockPatients';
+import { generateDefaultLandmarks } from './landmarksConfig';
+import { generateMeasurementsForPatient } from './mockMeasurements';
+import { generateDefaultContours } from './mockContourPaths';
+import { generateDefaultQualityCheck } from './mockQualityCheck';
+import { SAMPLE_PROFILE_SVG } from '../assets/sampleProfiles';
+
+export const INITIAL_ANALYSES: FacialAnalysis[] = [
+  {
+    id: 'AN-8924',
+    patientId: 'PT-2026-083',
+    patient: INITIAL_PATIENTS[2],
+    imageUrl: SAMPLE_PROFILE_SVG,
+    imageDimensions: { width: 800, height: 1000 },
+    fileSizeKb: 1240,
+    fileName: 'PT-083_lateral_profile_standard.jpg',
+    status: 'completed',
+    createdAt: '2026-10-27T14:05:00Z',
+    completedAt: '2026-10-27T14:05:42Z',
+    modelVersion: 'CephaResNet-v2.4-sim',
+    isSimulated: true,
+    detectedLandmarksCount: 10,
+    landmarks: generateDefaultLandmarks(0.2),
+    contourPaths: generateDefaultContours(),
+    measurements: generateMeasurementsForPatient('Female', 4.9, 0.4),
+    imageQuality: generateDefaultQualityCheck(false),
+    processingTimeMs: 1420,
+    clinicalNotes: 'Primary mesial step profile analysis. Excellent photograph quality.'
+  },
+  {
+    id: 'AN-8923',
+    patientId: 'PT-2026-082',
+    patient: INITIAL_PATIENTS[1],
+    imageUrl: SAMPLE_PROFILE_SVG,
+    imageDimensions: { width: 800, height: 1000 },
+    fileSizeKb: 980,
+    fileName: 'PT-082_profile_study.png',
+    status: 'completed',
+    createdAt: '2026-10-25T10:35:00Z',
+    completedAt: '2026-10-25T10:35:49Z',
+    modelVersion: 'CephaResNet-v2.4-sim',
+    isSimulated: true,
+    detectedLandmarksCount: 10,
+    landmarks: generateDefaultLandmarks(-0.3),
+    contourPaths: generateDefaultContours(),
+    measurements: generateMeasurementsForPatient('Male', 3.8, -0.6),
+    imageQuality: generateDefaultQualityCheck(true),
+    processingTimeMs: 1530,
+    clinicalNotes: 'Mild upper lip convexity observed relative to Thiruvananthapuram preschool norm.'
+  },
+  {
+    id: 'AN-8922',
+    patientId: 'PT-2026-081',
+    patient: INITIAL_PATIENTS[0],
+    imageUrl: SAMPLE_PROFILE_SVG,
+    imageDimensions: { width: 800, height: 1000 },
+    fileSizeKb: 1450,
+    fileName: 'PT-081_baseline_ortho.jpg',
+    status: 'completed',
+    createdAt: '2026-10-24T09:20:00Z',
+    completedAt: '2026-10-24T09:20:38Z',
+    modelVersion: 'CephaResNet-v2.4-sim',
+    isSimulated: true,
+    detectedLandmarksCount: 10,
+    landmarks: generateDefaultLandmarks(0.1),
+    contourPaths: generateDefaultContours(),
+    measurements: generateMeasurementsForPatient('Female', 4.2, 0.1),
+    imageQuality: generateDefaultQualityCheck(false),
+    processingTimeMs: 1380,
+    clinicalNotes: 'Ideal preschool soft tissue balance according to IJCPD 2019 reference cohort.'
+  },
+  {
+    id: 'AN-8921',
+    patientId: 'PT-2026-085',
+    patient: INITIAL_PATIENTS[4],
+    imageUrl: SAMPLE_PROFILE_SVG,
+    imageDimensions: { width: 800, height: 1000 },
+    fileSizeKb: 1110,
+    fileName: 'PT-085_lateral_distal_step.jpg',
+    status: 'completed',
+    createdAt: '2026-10-29T15:15:00Z',
+    completedAt: '2026-10-29T15:15:45Z',
+    modelVersion: 'CephaResNet-v2.4-sim',
+    isSimulated: true,
+    detectedLandmarksCount: 10,
+    landmarks: generateDefaultLandmarks(0.5),
+    contourPaths: generateDefaultContours(),
+    measurements: generateMeasurementsForPatient('Male', 4.5, 1.2),
+    imageQuality: generateDefaultQualityCheck(false),
+    processingTimeMs: 1460,
+    clinicalNotes: 'Noticeable convex profile angle and acute nasolabial angle; review at 6-month recall.'
+  },
+  {
+    id: 'AN-8920',
+    patientId: 'PT-2026-084',
+    patient: INITIAL_PATIENTS[3],
+    imageUrl: SAMPLE_PROFILE_SVG,
+    imageDimensions: { width: 800, height: 1000 },
+    fileSizeKb: 890,
+    fileName: 'PT-084_preschool_screening.png',
+    status: 'completed',
+    createdAt: '2026-10-28T11:25:00Z',
+    completedAt: '2026-10-28T11:25:40Z',
+    modelVersion: 'CephaResNet-v2.4-sim',
+    isSimulated: true,
+    detectedLandmarksCount: 10,
+    landmarks: generateDefaultLandmarks(-0.1),
+    contourPaths: generateDefaultContours(),
+    measurements: generateMeasurementsForPatient('Female', 3.5, -0.2),
+    imageQuality: generateDefaultQualityCheck(false),
+    processingTimeMs: 1390,
+    clinicalNotes: 'Youngest cohort participant; landmarks well localized.'
+  }
+];
+

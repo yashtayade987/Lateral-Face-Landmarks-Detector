@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.12
+python-dotenv>=1.0.1
+pydantic>=2.9.0
+pillow>=10.4.0
+numpy>=1.26.0
+requests>=2.32.0
+inference-sdk>=0.25.0
+google-genai>=0.5.0
