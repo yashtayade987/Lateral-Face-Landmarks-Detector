@@ -964,6 +964,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                   }
 
                   // Stage 2 (Result view): Full markers & optional labels, WITHOUT animate-ping bubble effect
+                  const uiScale = Math.max(0.55, Math.max(width, height) / 620);
                   const markerColor = isCorrected
                     ? '#f59e0b'
                     : isActive
@@ -971,7 +972,9 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                     : '#06b6d4';
 
                   const outerStrokeColor = isCorrected ? '#d97706' : '#ffffff';
-                  const diamondRadius = isDraggingThis ? 9 : isActive ? 8 : isHovered ? 7.5 : 6;
+                  const diamondRadius = (isDraggingThis ? 3.8 : isActive ? 3.2 : isHovered ? 3.2 : 2.6) * uiScale;
+                  const circleRadius = (isDraggingThis ? 3.4 : isActive ? 2.8 : isHovered ? 2.8 : 2.3) * uiScale;
+                  const strokeW = (isActive || isHovered || isDraggingThis ? 1.15 : 0.85) * uiScale;
 
                   return (
                     <g
@@ -1015,49 +1018,49 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                             x2={coords.x}
                             y2={coords.y}
                             stroke="#f59e0b"
-                            strokeWidth="1.2"
+                            strokeWidth="1"
                             strokeDasharray="2 2"
                           />
                           <circle
                             cx={lm.originalGemini.pixelX ?? lm.originalGemini.x * width}
                             cy={lm.originalGemini.pixelY ?? lm.originalGemini.y * height}
-                            r={3}
+                            r={1.8 * uiScale}
                             fill="none"
                             stroke="#06b6d4"
-                            strokeWidth="1"
+                            strokeWidth="0.8"
                           />
                         </g>
                       )}
 
-                      {/* Doctor-edited: Amber diamond shape */}
+                      {/* Doctor-edited: Small amber diamond shape */}
                       {isCorrected ? (
                         <polygon
                           points={`${coords.x},${coords.y - diamondRadius} ${coords.x + diamondRadius},${coords.y} ${coords.x},${coords.y + diamondRadius} ${coords.x - diamondRadius},${coords.y}`}
                           fill="#f59e0b"
                           fillOpacity={0.95}
                           stroke={outerStrokeColor}
-                          strokeWidth={isActive || isHovered || isDraggingThis ? 2.5 : 1.5}
-                          className="transition-all duration-75 shadow-md"
+                          strokeWidth={strokeW}
+                          className="transition-all duration-75"
                         />
                       ) : (
-                        /* Untouched AI prediction: Cyan circle */
+                        /* Untouched AI prediction: Small cyan circle */
                         <circle
                           cx={coords.x}
                           cy={coords.y}
-                          r={isDraggingThis ? 9 : isActive ? 8 : isHovered ? 7.5 : 5.5}
+                          r={circleRadius}
                           fill={markerColor}
                           fillOpacity={0.95}
                           stroke={outerStrokeColor}
-                          strokeWidth={isActive || isHovered || isDraggingThis ? 2.5 : 1.5}
-                          className="transition-all duration-75 shadow-md"
+                          strokeWidth={strokeW}
+                          className="transition-all duration-75"
                         />
                       )}
 
-                      {/* Inner dot */}
+                      {/* Tiny inner dot */}
                       <circle
                         cx={coords.x}
                         cy={coords.y}
-                        r={1.8}
+                        r={0.75 * uiScale}
                         fill="#ffffff"
                       />
 
