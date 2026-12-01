@@ -10,9 +10,8 @@ const getInitialTheme = (): 'light' | 'dark' => {
   if (typeof window !== 'undefined') {
     const saved = localStorage.getItem('cephametrix_theme');
     if (saved === 'dark' || saved === 'light') return saved;
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
   }
-  return 'light'; // Default to pristine medical light theme
+  return 'light'; // Default to DESIGN.md light porcelain clinical theme regardless of OS dark mode
 };
 
 export const useThemeStore = create<ThemeState>((set) => ({

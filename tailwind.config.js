@@ -20,6 +20,21 @@ export default {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        'indigo-ink': '#151581',
+        'electric-violet': '#667fff',
+        'lavender-mist': '#6d6d9e',
+        'lilac-accent': '#9f73e6',
+        'petal-blush': '#de62de',
+        'verified-green': '#00bb76',
+        'alert-rose': '#f25c75',
+        'info-blue': '#20a2e3',
+        porcelain: '#f6f6fa',
+        'paper-white': '#ffffff',
+        bone: '#f6f5f4',
+        fog: '#d6d6d6',
+        pebble: '#bfbfbd',
+        graphite: '#292824',
+        ash: '#949392',
         navy: {
           50: '#F0F4F8',
           100: '#D9E2EC',
@@ -45,8 +60,24 @@ export default {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
+        card: '24px',
+        pill: '9999px',
+        tag: '12px',
+      },
+      boxShadow: {
+        lovi: '0 8px 34px rgba(36, 36, 41, 0.07), 0 1px 2px rgba(37, 36, 41, 0.09)',
+        '3xs': '0 1px 2px rgba(37, 36, 41, 0.04)',
+        xs: '0 1px 3px rgba(37, 36, 41, 0.06)',
       },
       fontFamily: {
+        display: [
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
         sans: [
           'Inter',
           '-apple-system',
@@ -79,4 +110,3 @@ export default {
   },
   plugins: [],
 };
-
