@@ -155,7 +155,7 @@ export const useAppStore = create<AppState>((set) => ({
   setZoom: (zoomOrFn) =>
     set((state) => {
       const newZoom = typeof zoomOrFn === 'function' ? zoomOrFn(state.viewerSettings.zoom) : zoomOrFn;
-      const clamped = Math.max(0.5, Math.min(4.0, Number(newZoom.toFixed(2))));
+      const clamped = Math.max(0.5, Math.min(5.0, Number(newZoom.toFixed(2))));
       return {
         viewerSettings: {
           ...state.viewerSettings,

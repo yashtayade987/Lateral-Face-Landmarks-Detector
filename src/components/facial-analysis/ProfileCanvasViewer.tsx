@@ -100,9 +100,20 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  // Pan / Canvas Drag State
+  // Pan / Canvas Drag & 2-Finger Pinch State
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+  const [isPinching, setIsPinching] = useState(false);
+  const isPinchingRef = useRef(false);
+  const ignoreTouchPanRef = useRef(false);
+  const pinchStateRef = useRef<{
+    startDist: number;
+    startZoom: number;
+    startPanX: number;
+    startPanY: number;
+    focalU: number;
+    focalV: number;
+  } | null>(null);
 
   // Landmark Drag State
   const [draggingLandmarkKey, setDraggingLandmarkKey] = useState<LandmarkKey | null>(null);
@@ -128,6 +139,11 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     setSelectedLandmarkKey,
     toggleShowOnlySelectedMarkers
   } = useAppStore();
+
+  const zoomRef = useRef(viewerSettings.zoom);
+  const panRef = useRef(viewerSettings.pan);
+  zoomRef.current = viewerSettings.zoom;
+  panRef.current = viewerSettings.pan;
 
   const activeAnalysis = currentAnalysis && currentAnalysis.id === analysis.id ? currentAnalysis : analysis;
   const width = activeAnalysis.imageDimensions?.width || 800;
@@ -593,8 +609,113 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     [setZoom]
   );
 
+  // Non-passive 2-finger pinch-to-zoom & pan handler for mobile touch browsers
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const getTouchMetrics = (t1: Touch, t2: Touch) => {
+      const dx = t2.clientX - t1.clientX;
+      const dy = t2.clientY - t1.clientY;
+      return {
+        dist: Math.hypot(dx, dy),
+        midX: (t1.clientX + t2.clientX) / 2,
+        midY: (t1.clientY + t2.clientY) / 2,
+      };
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const { dist, midX, midY } = getTouchMetrics(e.touches[0], e.touches[1]);
+        const currentZoom = zoomRef.current || 1;
+        const currentPan = panRef.current || { x: 0, y: 0 };
+
+        isPinchingRef.current = true;
+        ignoreTouchPanRef.current = true;
+        setIsPinching(true);
+        setIsPanning(false);
+        setDraggingLandmarkKey(null);
+        setEditingInstruction(null);
+
+        pinchStateRef.current = {
+          startDist: Math.max(10, dist),
+          startZoom: currentZoom,
+          startPanX: currentPan.x,
+          startPanY: currentPan.y,
+          focalU: (midX - cx - currentPan.x) / currentZoom,
+          focalV: (midY - cy - currentPan.y) / currentZoom,
+        };
+      } else if (e.touches.length === 1 && zoomRef.current > 1) {
+        // Prevent browser scroll/bounce when zoomed in so 1-finger pan stays responsive
+        e.preventDefault();
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStateRef.current) {
+        e.preventDefault();
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const { dist, midX, midY } = getTouchMetrics(e.touches[0], e.touches[1]);
+        const p = pinchStateRef.current;
+
+        const rawZoom = p.startZoom * (dist / p.startDist);
+        const clampedZoom = Math.max(0.5, Math.min(5.0, Number(rawZoom.toFixed(2))));
+
+        setZoom(clampedZoom);
+        if (clampedZoom <= 1.0) {
+          setPan({ x: 0, y: 0 });
+        } else {
+          setPan({
+            x: midX - cx - clampedZoom * p.focalU,
+            y: midY - cy - clampedZoom * p.focalV,
+          });
+        }
+      } else if (isPinchingRef.current && e.touches.length >= 1) {
+        e.preventDefault();
+      }
+    };
+
+    const onTouchEndOrCancel = (e: TouchEvent) => {
+      if (e.touches.length < 2 && isPinchingRef.current) {
+        isPinchingRef.current = false;
+        pinchStateRef.current = null;
+        setIsPinching(false);
+      }
+      if (e.touches.length === 0) {
+        ignoreTouchPanRef.current = false;
+      }
+    };
+
+    const preventNativeGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: false });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEndOrCancel);
+    el.addEventListener('touchcancel', onTouchEndOrCancel);
+    el.addEventListener('gesturestart', preventNativeGesture, { passive: false });
+    el.addEventListener('gesturechange', preventNativeGesture, { passive: false });
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEndOrCancel);
+      el.removeEventListener('touchcancel', onTouchEndOrCancel);
+      el.removeEventListener('gesturestart', preventNativeGesture);
+      el.removeEventListener('gesturechange', preventNativeGesture);
+    };
+  }, [setZoom, setPan]);
+
   // Canvas Pan & Drag Pointer Handlers (supports both mouse and touch)
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (isPinchingRef.current || ignoreTouchPanRef.current) return;
     if ((e.pointerType === 'mouse' && e.button !== 0) || draggingLandmarkKey) return;
     // Allow natural vertical page scroll on touch when not zoomed in
     if (e.pointerType === 'touch' && viewerSettings.zoom <= 1) return;
@@ -606,6 +727,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
+    if (isPinchingRef.current || ignoreTouchPanRef.current) return;
     if (draggingLandmarkKey) {
       const svgCoords = clientToSvgCoords(e.clientX, e.clientY);
       if (svgCoords) {
@@ -641,6 +763,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     e: React.PointerEvent,
     lm: FacialLandmark
   ) => {
+    if (isPinchingRef.current || ignoreTouchPanRef.current) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return; // Only primary mouse button or touch/pen drags
     e.stopPropagation();
 
@@ -700,7 +823,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             </>
           ) : (
             <span className="text-slate-500">
-              Drag any marker to reposition • Select a point to inspect details
+              Pinch with 2 fingers to zoom • Drag any marker to adjust
             </span>
           )}
 
@@ -751,7 +874,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
         onPointerLeave={handlePointerUp}
         className={cn(
           'relative w-full h-[380px] sm:h-[500px] lg:h-[620px] rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden select-none',
-          draggingLandmarkKey || viewerSettings.zoom > 1 ? 'touch-none' : 'touch-pan-y',
+          draggingLandmarkKey || isPinching || viewerSettings.zoom > 1 ? 'touch-none' : 'touch-pan-y',
           draggingLandmarkKey
             ? 'cursor-grabbing'
             : isPanning
@@ -764,7 +887,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           style={{
             transform: `translate(${viewerSettings.pan.x}px, ${viewerSettings.pan.y}px) scale(${viewerSettings.zoom})`,
             transformOrigin: 'center center',
-            transition: isPanning || draggingLandmarkKey ? 'none' : 'transform 0.1s ease-out'
+            transition: isPanning || draggingLandmarkKey || isPinching ? 'none' : 'transform 0.1s ease-out'
           }}
           className="w-full h-full flex items-center justify-center relative pointer-events-auto"
         >
