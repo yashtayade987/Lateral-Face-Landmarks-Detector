@@ -142,8 +142,14 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
   const zoomRef = useRef(viewerSettings.zoom);
   const panRef = useRef(viewerSettings.pan);
+  const showLandmarksRef = useRef(viewerSettings.showLandmarks);
   zoomRef.current = viewerSettings.zoom;
   panRef.current = viewerSettings.pan;
+  showLandmarksRef.current = viewerSettings.showLandmarks;
+
+  const touchDraggingKeyRef = useRef<LandmarkKey | null>(null);
+  const touchDragOffsetRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const touchPanRef = useRef<{ startX: number; startY: number } | null>(null);
 
   const activeAnalysis = currentAnalysis && currentAnalysis.id === analysis.id ? currentAnalysis : analysis;
   const width = activeAnalysis.imageDimensions?.width || 800;
@@ -609,7 +615,21 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     [setZoom]
   );
 
-  // Non-passive 2-finger pinch-to-zoom & pan handler for mobile touch browsers
+  // Refs synced each render for passive:false touch handlers (touch drag, pinch zoom, 1-finger pan)
+  const displayedLandmarksRef = useRef(displayedLandmarks);
+  const activeAnalysisRef = useRef(activeAnalysis);
+  const getCoordsRef = useRef(getCoords);
+  const clientToSvgCoordsRef = useRef(clientToSvgCoords);
+  const applyLandmarkUpdateRef = useRef(applyLandmarkUpdate);
+  const onSelectLandmarkRef = useRef(onSelectLandmark);
+  displayedLandmarksRef.current = displayedLandmarks;
+  activeAnalysisRef.current = activeAnalysis;
+  getCoordsRef.current = getCoords;
+  clientToSvgCoordsRef.current = clientToSvgCoords;
+  applyLandmarkUpdateRef.current = applyLandmarkUpdate;
+  onSelectLandmarkRef.current = onSelectLandmark;
+
+  // Non-passive touch gesture engine: 1-finger landmark tap-and-drag, 2-finger pinch zoom, 1-finger pan when zoomed
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -624,6 +644,29 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
       };
     };
 
+    const findClosestLandmarkAtTouch = (clientX: number, clientY: number) => {
+      if (!showLandmarksRef.current || !svgRef.current) return null;
+      const ctm = svgRef.current.getScreenCTM();
+      if (!ctm) return null;
+
+      let bestLm: FacialLandmark | null = null;
+      let bestDist = 28; // generous ~56px diameter finger hit target in screen pixels
+      let bestSvgCoords: { x: number; y: number } | null = null;
+
+      for (const lm of displayedLandmarksRef.current) {
+        const c = getCoordsRef.current(lm.id);
+        if (!c) continue;
+        const sp = new DOMPoint(c.x, c.y).matrixTransform(ctm);
+        const dist = Math.hypot(sp.x - clientX, sp.y - clientY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestLm = lm;
+          bestSvgCoords = c;
+        }
+      }
+      return bestLm && bestSvgCoords ? { lm: bestLm, svgCoords: bestSvgCoords } : null;
+    };
+
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
         e.preventDefault();
@@ -636,6 +679,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
         isPinchingRef.current = true;
         ignoreTouchPanRef.current = true;
+        touchDraggingKeyRef.current = null;
+        touchPanRef.current = null;
         setIsPinching(true);
         setIsPanning(false);
         setDraggingLandmarkKey(null);
@@ -649,9 +694,32 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           focalU: (midX - cx - currentPan.x) / currentZoom,
           focalV: (midY - cy - currentPan.y) / currentZoom,
         };
-      } else if (e.touches.length === 1 && zoomRef.current > 1) {
-        // Prevent browser scroll/bounce when zoomed in so 1-finger pan stays responsive
-        e.preventDefault();
+      } else if (e.touches.length === 1 && !isPinchingRef.current && !ignoreTouchPanRef.current) {
+        const t0 = e.touches[0];
+        const hit = findClosestLandmarkAtTouch(t0.clientX, t0.clientY);
+
+        if (hit) {
+          // Synchronously prevent browser scroll so dragging the landmark works immediately on tap-and-drag
+          e.preventDefault();
+          const fingerSvg = clientToSvgCoordsRef.current(t0.clientX, t0.clientY);
+          touchDragOffsetRef.current = fingerSvg
+            ? { dx: hit.svgCoords.x - fingerSvg.x, dy: hit.svgCoords.y - fingerSvg.y }
+            : { dx: 0, dy: 0 };
+          touchDraggingKeyRef.current = hit.lm.id;
+          touchPanRef.current = null;
+          setIsPanning(false);
+          setDraggingLandmarkKey(hit.lm.id);
+          setSelectedLandmarkKey(hit.lm.id);
+          onSelectLandmarkRef.current?.(hit.lm.id);
+          setEditingInstruction(`Dragging ${hit.lm.abbreviation} (${hit.lm.label})`);
+        } else if (zoomRef.current > 1) {
+          e.preventDefault();
+          touchPanRef.current = {
+            startX: t0.clientX - panRef.current.x,
+            startY: t0.clientY - panRef.current.y,
+          };
+          setIsPanning(true);
+        }
       }
     };
 
@@ -676,6 +744,24 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             y: midY - cy - clampedZoom * p.focalV,
           });
         }
+      } else if (e.touches.length === 1 && touchDraggingKeyRef.current) {
+        e.preventDefault();
+        const t0 = e.touches[0];
+        const fingerSvg = clientToSvgCoordsRef.current(t0.clientX, t0.clientY);
+        if (fingerSvg) {
+          const targetCoords = {
+            x: Math.max(0, Math.min(width, fingerSvg.x + touchDragOffsetRef.current.dx)),
+            y: Math.max(0, Math.min(height, fingerSvg.y + touchDragOffsetRef.current.dy)),
+          };
+          applyLandmarkUpdateRef.current(touchDraggingKeyRef.current, targetCoords, false);
+        }
+      } else if (e.touches.length === 1 && touchPanRef.current) {
+        e.preventDefault();
+        const t0 = e.touches[0];
+        setPan({
+          x: t0.clientX - touchPanRef.current.startX,
+          y: t0.clientY - touchPanRef.current.startY,
+        });
       } else if (isPinchingRef.current && e.touches.length >= 1) {
         e.preventDefault();
       }
@@ -688,6 +774,22 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
         setIsPinching(false);
       }
       if (e.touches.length === 0) {
+        if (touchDraggingKeyRef.current) {
+          const dragKey = touchDraggingKeyRef.current;
+          const current = activeAnalysisRef.current.landmarks[dragKey];
+          if (current) {
+            applyLandmarkUpdateRef.current(
+              dragKey,
+              { x: current.x * width, y: current.y * height },
+              true
+            );
+          }
+          touchDraggingKeyRef.current = null;
+          setDraggingLandmarkKey(null);
+          setEditingInstruction(null);
+        }
+        touchPanRef.current = null;
+        setIsPanning(false);
         ignoreTouchPanRef.current = false;
       }
     };
@@ -711,14 +813,13 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
       el.removeEventListener('gesturestart', preventNativeGesture);
       el.removeEventListener('gesturechange', preventNativeGesture);
     };
-  }, [setZoom, setPan]);
+  }, [setZoom, setPan, setSelectedLandmarkKey, width, height]);
 
-  // Canvas Pan & Drag Pointer Handlers (supports both mouse and touch)
+  // Mouse/Stylus Canvas Pan & Drag Pointer Handlers (touch uses passive:false listener above)
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     if (isPinchingRef.current || ignoreTouchPanRef.current) return;
-    if ((e.pointerType === 'mouse' && e.button !== 0) || draggingLandmarkKey) return;
-    // Allow natural vertical page scroll on touch when not zoomed in
-    if (e.pointerType === 'touch' && viewerSettings.zoom <= 1) return;
+    if (e.button !== 0 || draggingLandmarkKey) return;
     setIsPanning(true);
     setPanStart({
       x: e.clientX - viewerSettings.pan.x,
@@ -727,6 +828,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     if (isPinchingRef.current || ignoreTouchPanRef.current) return;
     if (draggingLandmarkKey) {
       const svgCoords = clientToSvgCoords(e.clientX, e.clientY);
@@ -741,7 +843,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e?: React.PointerEvent) => {
+    if (e?.pointerType === 'touch') return;
     if (draggingLandmarkKey) {
       // Finalize drag: record history and snapshot
       const current = activeAnalysis.landmarks[draggingLandmarkKey];
@@ -758,16 +861,16 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     setIsPanning(false);
   };
 
-  // Landmark Node Pointer Down (Initiates Dragging via Mouse or Touch)
+  // Landmark Node Mouse/Stylus Pointer Down
   const handleLandmarkPointerDown = (
     e: React.PointerEvent,
     lm: FacialLandmark
   ) => {
+    if (e.pointerType === 'touch') return;
     if (isPinchingRef.current || ignoreTouchPanRef.current) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return; // Only primary mouse button or touch/pen drags
+    if (e.button !== 0) return;
     e.stopPropagation();
 
-    // Capture pointer on the landmark group so dragging smoothly tracks finger/mouse
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
 
     setDraggingLandmarkKey(lm.id);
@@ -823,7 +926,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             </>
           ) : (
             <span className="text-slate-500">
-              Pinch with 2 fingers to zoom • Drag any marker to adjust
+              Tap &amp; drag any marker to move • Pinch with 2 fingers to zoom
             </span>
           )}
 
@@ -1089,6 +1192,29 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                           r={touchHitRadius}
                           fill="transparent"
                         />
+                        {/* Temporary crosshair guidance while dragging on touch/mouse */}
+                        {isDraggingThis && (
+                          <g opacity="0.6" pointerEvents="none">
+                            <line
+                              x1={0}
+                              y1={coords.y}
+                              x2={width}
+                              y2={coords.y}
+                              stroke="#38bdf8"
+                              strokeWidth="1"
+                              strokeDasharray="4 4"
+                            />
+                            <line
+                              x1={coords.x}
+                              y1={0}
+                              x2={coords.x}
+                              y2={height}
+                              stroke="#38bdf8"
+                              strokeWidth="1"
+                              strokeDasharray="4 4"
+                            />
+                          </g>
+                        )}
                         <circle
                           cx={coords.x}
                           cy={coords.y}
