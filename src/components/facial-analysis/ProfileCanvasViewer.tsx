@@ -117,6 +117,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
   // Landmark Drag State
   const [draggingLandmarkKey, setDraggingLandmarkKey] = useState<LandmarkKey | null>(null);
+  const [isTouchDragging, setIsTouchDragging] = useState(false);
   const [hoveredPoint, setHoveredPoint] = useState<FacialLandmark | null>(null);
 
   // Right-Click Context Menu & Info Modal State
@@ -682,6 +683,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
         touchDraggingKeyRef.current = null;
         touchPanRef.current = null;
         setIsPinching(true);
+        setIsTouchDragging(false);
         setIsPanning(false);
         setDraggingLandmarkKey(null);
         setEditingInstruction(null);
@@ -708,6 +710,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           touchDraggingKeyRef.current = hit.lm.id;
           touchPanRef.current = null;
           setIsPanning(false);
+          setIsTouchDragging(true);
           setDraggingLandmarkKey(hit.lm.id);
           setSelectedLandmarkKey(hit.lm.id);
           onSelectLandmarkRef.current?.(hit.lm.id);
@@ -785,10 +788,12 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             );
           }
           touchDraggingKeyRef.current = null;
+          setIsTouchDragging(false);
           setDraggingLandmarkKey(null);
           setEditingInstruction(null);
         }
         touchPanRef.current = null;
+        setIsTouchDragging(false);
         setIsPanning(false);
         ignoreTouchPanRef.current = false;
       }
@@ -1375,6 +1380,153 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             )}
           </svg>
         </div>
+
+        {/* Precision Callout Loupe Zoomer (shown when dragging landmarks on touchscreens) */}
+        {isTouchDragging && draggingLandmarkKey && (() => {
+          const dragLm = activeAnalysis.landmarks[draggingLandmarkKey];
+          const dragCoords = dragLm ? getCoords(dragLm.id) : null;
+          const el = containerRef.current;
+          const svgEl = svgRef.current;
+          if (!dragLm || !dragCoords || !el || !svgEl) return null;
+
+          const containerRect = el.getBoundingClientRect();
+          const ctm = svgEl.getScreenCTM();
+          if (!ctm || containerRect.width === 0 || containerRect.height === 0) return null;
+
+          const cw = containerRect.width;
+          const ch = containerRect.height;
+          const screenPt = new DOMPoint(dragCoords.x, dragCoords.y).matrixTransform(ctm);
+          const lx = screenPt.x - containerRect.left;
+          const ly = screenPt.y - containerRect.top;
+          const screenScale = Math.hypot(ctm.a, ctm.b) || 1;
+
+          // Small circle centered over the landmark under fingertip + large zoomed circle away from finger
+          const r1 = 16;
+          const r2 = Math.min(62, Math.max(48, Math.round(cw * 0.16)));
+          const margin = 12;
+
+          const preferLeft = lx > cw * 0.48;
+          const horizontalOffset = Math.max(r1 + r2 + 28, cw * 0.34);
+          const bx = preferLeft
+            ? Math.max(r2 + margin, lx - horizontalOffset)
+            : Math.min(cw - r2 - margin, lx + horizontalOffset);
+          const by =
+            ly > r2 + 64
+              ? Math.max(r2 + margin + 10, ly - 56)
+              : Math.min(ch - r2 - margin, ly + 62);
+
+          const dx = bx - lx;
+          const dy = by - ly;
+          const dist = Math.hypot(dx, dy);
+
+          let t1a = { x: lx, y: ly }, t2a = { x: bx, y: by };
+          let t1b = { x: lx, y: ly }, t2b = { x: bx, y: by };
+          const hasTangents = dist > Math.abs(r2 - r1) + 4;
+          if (hasTangents) {
+            const ux = dx / dist;
+            const uy = dy / dist;
+            const cosA = (r1 - r2) / dist;
+            const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+
+            const nax = ux * cosA - uy * sinA;
+            const nay = uy * cosA + ux * sinA;
+            t1a = { x: lx + r1 * nax, y: ly + r1 * nay };
+            t2a = { x: bx + r2 * nax, y: by + r2 * nay };
+
+            const nbx = ux * cosA + uy * sinA;
+            const nby = uy * cosA - ux * sinA;
+            t1b = { x: lx + r1 * nbx, y: ly + r1 * nby };
+            t2b = { x: bx + r2 * nbx, y: by + r2 * nby };
+          }
+
+          const loupeScale = screenScale * 3.2;
+
+          return (
+            <svg
+              width={cw}
+              height={ch}
+              viewBox={`0 0 ${cw} ${ch}`}
+              className="pointer-events-none absolute inset-0 w-full h-full z-40 overflow-visible"
+            >
+              <defs>
+                <clipPath id="touchLoupeClip">
+                  <circle cx={bx} cy={by} r={r2 - 1} />
+                </clipPath>
+              </defs>
+
+              {hasTangents && (
+                <>
+                  <polygon
+                    points={`${t1a.x},${t1a.y} ${t2a.x},${t2a.y} ${t2b.x},${t2b.y} ${t1b.x},${t1b.y}`}
+                    fill="rgba(56, 189, 248, 0.09)"
+                  />
+                  <line x1={t1a.x} y1={t1a.y} x2={t2a.x} y2={t2a.y} stroke="#0f172a" strokeWidth="3" strokeOpacity="0.65" />
+                  <line x1={t1a.x} y1={t1a.y} x2={t2a.x} y2={t2a.y} stroke="#e0f2fe" strokeWidth="1.5" strokeLinecap="round" />
+                  <line x1={t1b.x} y1={t1b.y} x2={t2b.x} y2={t2b.y} stroke="#0f172a" strokeWidth="3" strokeOpacity="0.65" />
+                  <line x1={t1b.x} y1={t1b.y} x2={t2b.x} y2={t2b.y} stroke="#e0f2fe" strokeWidth="1.5" strokeLinecap="round" />
+                </>
+              )}
+
+              {/* Small circle at actual fingertip location */}
+              <circle cx={lx} cy={ly} r={r1} fill="none" stroke="#0f172a" strokeWidth="3" strokeOpacity="0.7" />
+              <circle cx={lx} cy={ly} r={r1} fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" strokeWidth="1.75" />
+
+              {/* Large magnified visual circle */}
+              <circle cx={bx} cy={by} r={r2} fill="#0f172a" />
+              <g clipPath="url(#touchLoupeClip)">
+                <g transform={`translate(${bx}, ${by}) scale(${loupeScale}) translate(${-dragCoords.x}, ${-dragCoords.y})`}>
+                  {activeAnalysis.imageUrl && (
+                    <image
+                      href={activeAnalysis.imageUrl}
+                      x="0"
+                      y="0"
+                      width={width}
+                      height={height}
+                      preserveAspectRatio="xMidYMid meet"
+                      style={{
+                        filter: `brightness(${viewerSettings.brightness}%) contrast(${viewerSettings.contrast}%)`
+                      }}
+                    />
+                  )}
+                </g>
+
+                {/* Crosshair & pinpoint center inside zoomed loupe */}
+                <line x1={bx - r2} y1={by} x2={bx - 8} y2={by} stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 2" opacity="0.75" />
+                <line x1={bx + 8} y1={by} x2={bx + r2} y2={by} stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 2" opacity="0.75" />
+                <line x1={bx} y1={by - r2} x2={bx} y2={by - 8} stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 2" opacity="0.75" />
+                <line x1={bx} y1={by + 8} x2={bx} y2={by + r2} stroke="#38bdf8" strokeWidth="1" strokeDasharray="3 2" opacity="0.75" />
+                <circle cx={bx} cy={by} r="3.5" fill="#06b6d4" stroke="#ffffff" strokeWidth="1.5" />
+              </g>
+
+              {/* Outer bezel */}
+              <circle cx={bx} cy={by} r={r2} fill="none" stroke="#0f172a" strokeWidth="4.5" strokeOpacity="0.8" />
+              <circle cx={bx} cy={by} r={r2} fill="none" stroke="#ffffff" strokeWidth="2" />
+
+              {/* Landmark abbreviation pill */}
+              <rect
+                x={bx - 22}
+                y={by - r2 - 9}
+                width="44"
+                height="17"
+                rx="8.5"
+                fill="#0f172a"
+                stroke="#38bdf8"
+                strokeWidth="1.2"
+              />
+              <text
+                x={bx}
+                y={by - r2 + 3}
+                textAnchor="middle"
+                fill="#e0f2fe"
+                fontSize="10"
+                fontWeight="bold"
+                fontFamily="monospace"
+              >
+                {dragLm.abbreviation}
+              </text>
+            </svg>
+          );
+        })()}
 
         {/* Hover Tooltip Overlay with Anatomical Details */}
         {hoveredPoint && !contextMenu && !draggingLandmarkKey && (
