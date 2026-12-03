@@ -180,7 +180,15 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button type="button" variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                >
                   Browse Files
                 </Button>
                 <Button
