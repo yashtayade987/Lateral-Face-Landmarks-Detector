@@ -122,9 +122,9 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
         const stickyHeight = stickyRef.current?.offsetHeight || Math.min(viewportHeight * 0.55, 480);
 
         // Begin scrub smoothly on mobile as hero nears header, and travel full sticky duration
-        const startTop = isMobile ? Math.min(headerOffset + 120, viewportHeight * 0.25) : headerOffset;
-        const travelDistance = Math.max(240, rect.height - stickyHeight);
-        const totalSpan = travelDistance + (startTop - headerOffset);
+        const startTop = isMobile ? Math.min(headerOffset + 100, viewportHeight * 0.22) : headerOffset;
+        const travelDistance = Math.max(220, rect.height - stickyHeight);
+        const totalSpan = travelDistance + Math.max(0, startTop - headerOffset);
         const scrolled = startTop - rect.top;
 
         targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalSpan));
@@ -191,7 +191,7 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[170vh] min-h-[1150px] sm:h-[180vh] sm:min-h-[1350px] select-none"
+      className="relative w-full h-[100vh] min-h-[760px] sm:h-[180vh] sm:min-h-[1350px] select-none"
     >
       {/* Sticky presentation stage positioned comfortably below the navigation header */}
       <div

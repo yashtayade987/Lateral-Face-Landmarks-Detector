@@ -99,7 +99,7 @@ export const Dashboard: React.FC = () => {
           - Section 2: Word-Synced Lyrics Feature Block
           - Seamless, unified white canvas with zero visible boundaries
          ========================================================================= */}
-      <div className="w-full bg-white pb-4 sm:pb-10">
+      <div className="w-full bg-white pb-2 sm:pb-10">
         {/* Section 1: Hero Headline (Centered container) */}
         <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 md:pt-4">
           <section className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
@@ -135,7 +135,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* SECTION 2: WORD-SYNCED LYRICS FEATURE BLOCK */}
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-2 sm:pt-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-0 sm:pt-6">
           <WordSyncedLyrics />
         </div>
       </div>
@@ -147,8 +147,8 @@ export const Dashboard: React.FC = () => {
           - Section 5: Recent Profile Analyses Table (Scoped to role)
           - Section 6: Orthodontic & Clinical Validation Cards
          ========================================================================= */}
-      <div className="w-full overflow-x-clip bg-porcelain pt-12 sm:pt-24 pb-16 sm:pb-28 border-t border-fog/40">
-        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 space-y-12 sm:space-y-20">
+      <div className="w-full overflow-x-clip bg-porcelain pt-8 sm:pt-24 pb-10 sm:pb-28 border-t border-fog/40">
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 space-y-8 sm:space-y-20">
 
           {/* Section 3: Multi-Phone Showcase Card */}
           <section className="w-full max-w-4xl mx-auto sm:px-2">

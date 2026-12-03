@@ -128,9 +128,19 @@ export const WordSyncedLyrics: React.FC = () => {
       if (trackRef.current) {
         const rect = trackRef.current.getBoundingClientRect();
         const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-        const totalDistance = Math.max(200, rect.height - viewportHeight * 0.65);
-        const scrolled = -rect.top + viewportHeight * 0.25;
-        targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalDistance));
+        const isMobile = window.innerWidth < 640;
+
+        if (isMobile) {
+          // On compact mobile screens, start revealing smoothly as text enters the lower half of screen
+          const startTop = viewportHeight * 0.72;
+          const totalDistance = Math.max(360, startTop + rect.height * 0.45);
+          const scrolled = startTop - rect.top;
+          targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalDistance));
+        } else {
+          const totalDistance = Math.max(200, rect.height - viewportHeight * 0.65);
+          const scrolled = -rect.top + viewportHeight * 0.25;
+          targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalDistance));
+        }
       }
 
       const diff = targetProgressRef.current - currentProgressRef.current;
@@ -187,10 +197,10 @@ export const WordSyncedLyrics: React.FC = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[145vh] min-h-[950px] sm:h-[210vh] select-none"
+      className="relative w-full h-[58vh] min-h-[430px] sm:h-[210vh] sm:min-h-0 select-none"
     >
       {/* Sticky reading stage pinned comfortably in viewport */}
-      <div className="sticky top-[13vh] sm:top-[22vh] w-full max-w-3xl mx-auto px-3 sm:px-6">
+      <div className="sticky top-[10vh] sm:top-[22vh] w-full max-w-3xl mx-auto px-3 sm:px-6">
         <div className="space-y-5 sm:space-y-12 text-left">
           {/* Paragraph 1: Headline Statement (0.00 to 0.22) */}
           <h2 className="font-display text-[23px] sm:text-4xl md:text-5xl leading-[1.15] sm:leading-[1.12] tracking-tight">
