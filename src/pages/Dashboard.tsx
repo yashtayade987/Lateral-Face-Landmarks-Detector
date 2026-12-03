@@ -147,7 +147,7 @@ export const Dashboard: React.FC = () => {
           - Section 5: Recent Profile Analyses Table (Scoped to role)
           - Section 6: Orthodontic & Clinical Validation Cards
          ========================================================================= */}
-      <div className="w-full bg-porcelain pt-12 sm:pt-24 pb-16 sm:pb-28 border-t border-fog/40">
+      <div className="w-full overflow-x-clip bg-porcelain pt-12 sm:pt-24 pb-16 sm:pb-28 border-t border-fog/40">
         <div className="max-w-[1200px] mx-auto px-3 sm:px-6 space-y-12 sm:space-y-20">
 
           {/* Section 3: Multi-Phone Showcase Card */}

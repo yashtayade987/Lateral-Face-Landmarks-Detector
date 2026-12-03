@@ -18,6 +18,7 @@ const TOTAL_FRAMES = 94;
  */
 export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
   const trackRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -31,13 +32,19 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
   const framesRef = useRef<HTMLImageElement[]>([]);
   const [, setFramesLoaded] = useState(false);
 
-  // Preload all 94 frames in the background
+  // Preload frames with keyframe priority first so mobile connections show scrubbing immediately
   useEffect(() => {
     let isCancelled = false;
-    const images: HTMLImageElement[] = [];
+    const images: HTMLImageElement[] = new Array(TOTAL_FRAMES);
     let loadedCount = 0;
 
+    const loadOrder: number[] = [];
+    for (let i = 0; i < TOTAL_FRAMES; i += 4) loadOrder.push(i);
     for (let i = 0; i < TOTAL_FRAMES; i++) {
+      if (i % 4 !== 0) loadOrder.push(i);
+    }
+
+    const loadFrame = (i: number) => {
       const img = new Image();
       const frameNum = String(i).padStart(3, '0');
       img.src = `/frames/frame_${frameNum}.webp`;
@@ -62,7 +69,11 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
         }
       };
 
-      images.push(img);
+      images[i] = img;
+    };
+
+    for (const idx of loadOrder) {
+      loadFrame(idx);
     }
     framesRef.current = images;
 
@@ -71,34 +82,7 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
     };
   }, []);
 
-  // Track scroll position across the hero track
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!trackRef.current) return;
-
-      const rect = trackRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const headerOffset = 64;
-
-      // Track distance calculation matching Framer ScrollMedia
-      const totalDistance = Math.max(1, rect.height - viewportHeight);
-      const scrolled = headerOffset - rect.top;
-
-      const progress = Math.max(0, Math.min(1, scrolled / totalDistance));
-      targetProgressRef.current = progress;
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
-
-  // Native 60-120 FPS render loop
+  // Native 60-120 FPS render loop reading live scroll geometry every frame (reliable on iOS/Android touch momentum)
   useEffect(() => {
     const canvas = canvasRef.current;
     const video = videoRef.current as (HTMLVideoElement & { fastSeek?: (t: number) => void }) | null;
@@ -129,6 +113,22 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
     const renderLoop = (time: number) => {
       const dt = Math.min(64, time - lastTickRef.current);
       lastTickRef.current = time;
+
+      if (trackRef.current) {
+        const rect = trackRef.current.getBoundingClientRect();
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const isMobile = window.innerWidth < 640;
+        const headerOffset = isMobile ? 56 : 64;
+        const stickyHeight = stickyRef.current?.offsetHeight || Math.min(viewportHeight * 0.55, 480);
+
+        // Begin scrub smoothly on mobile as hero nears header, and travel full sticky duration
+        const startTop = isMobile ? Math.min(headerOffset + 120, viewportHeight * 0.25) : headerOffset;
+        const travelDistance = Math.max(240, rect.height - stickyHeight);
+        const totalSpan = travelDistance + (startTop - headerOffset);
+        const scrolled = startTop - rect.top;
+
+        targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalSpan));
+      }
 
       // Responsive exponential easing for buttery video motion
       const factor = 1 - Math.exp(-dt / 28);
@@ -191,10 +191,13 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[110svh] sm:h-[170vh] select-none"
+      className="relative w-full h-[170vh] min-h-[1150px] sm:h-[180vh] sm:min-h-[1350px] select-none"
     >
       {/* Sticky presentation stage positioned comfortably below the navigation header */}
-      <div className="sticky top-[56px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-0 sm:pt-4">
+      <div
+        ref={stickyRef}
+        className="sticky top-[56px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-0 sm:pt-4"
+      >
         {/* Video Canvas Frame - Crops cleanly to center portrait+phone ([30%, 73%]) on phones so side labels never clip at screen edges */}
         <div className="relative w-full flex items-center justify-center overflow-hidden">
           <canvas

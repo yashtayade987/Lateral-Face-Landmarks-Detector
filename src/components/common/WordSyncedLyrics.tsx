@@ -120,36 +120,19 @@ export const WordSyncedLyrics: React.FC = () => {
   const currentProgressRef = useRef(0);
   const [smoothProgress, setSmoothProgress] = useState(0);
 
-  // High precision scroll tracking
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!trackRef.current) return;
-      const rect = trackRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-
-      // Track starts revealing when top enters middle 40% of viewport
-      const totalDistance = rect.height - viewportHeight * 0.7;
-      const scrolled = -rect.top + viewportHeight * 0.25;
-
-      const progress = Math.max(0, Math.min(1, scrolled / (totalDistance || 1)));
-      targetProgressRef.current = progress;
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
-
-  // Butter-smooth RAF interpolation loop
+  // Read live scroll geometry inside RAF loop so iOS/Android touch momentum scrolls smoothly
   useEffect(() => {
     let animId: number;
 
     const loop = () => {
+      if (trackRef.current) {
+        const rect = trackRef.current.getBoundingClientRect();
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const totalDistance = Math.max(200, rect.height - viewportHeight * 0.65);
+        const scrolled = -rect.top + viewportHeight * 0.25;
+        targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalDistance));
+      }
+
       const diff = targetProgressRef.current - currentProgressRef.current;
       if (Math.abs(diff) > 0.0005) {
         currentProgressRef.current += diff * 0.18;
@@ -204,7 +187,7 @@ export const WordSyncedLyrics: React.FC = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[135svh] sm:h-[210vh] select-none"
+      className="relative w-full h-[145vh] min-h-[950px] sm:h-[210vh] select-none"
     >
       {/* Sticky reading stage pinned comfortably in viewport */}
       <div className="sticky top-[13vh] sm:top-[22vh] w-full max-w-3xl mx-auto px-3 sm:px-6">
