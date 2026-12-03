@@ -113,11 +113,11 @@ export const PatientRecords: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-card bg-paper-white shadow-lovi border border-fog/40">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-card bg-paper-white shadow-lovi border border-fog/40">
         <div>
-          <h2 className="font-display font-medium text-2xl text-indigo-ink flex items-center gap-2.5">
-            <Users className="w-6 h-6 text-indigo-ink" />
-            Pediatric Patient Records
+          <h2 className="font-display font-medium text-xl sm:text-2xl text-indigo-ink flex items-center gap-2.5">
+            <Users className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-ink shrink-0" />
+            <span>Pediatric Patient Records</span>
           </h2>
           <p className="text-xs text-lavender-mist mt-1">
             {isAdmin
@@ -181,7 +181,7 @@ export const PatientRecords: React.FC = () => {
       {/* Patients Table */}
       <div className="bg-paper-white rounded-card border border-fog/40 overflow-hidden shadow-lovi">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[780px] text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-fog/40 bg-porcelain text-lavender-mist font-medium uppercase tracking-wider text-[11px]">
                 <th className="py-3.5 px-4">Subject ID</th>

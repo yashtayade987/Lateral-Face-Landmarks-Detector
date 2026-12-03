@@ -224,7 +224,7 @@ export const MedicallyBackedCarousel: React.FC = () => {
   };
 
   return (
-    <section className="bg-paper-white rounded-section p-6 sm:p-10 md:p-12 shadow-lovi space-y-8 relative overflow-hidden">
+    <section className="bg-paper-white rounded-section p-5 sm:p-10 md:p-12 shadow-lovi space-y-6 sm:space-y-8 relative overflow-hidden">
       {/* Header Block */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-center sm:text-left space-y-1">
@@ -263,7 +263,7 @@ export const MedicallyBackedCarousel: React.FC = () => {
 
       {/* Rotating Carousel Track Area */}
       <div
-        className="w-full relative overflow-hidden select-none py-2 cursor-grab active:cursor-grabbing"
+        className="w-full relative overflow-hidden select-none touch-pan-y py-2 cursor-grab active:cursor-grabbing"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => {
           setIsHovered(false);

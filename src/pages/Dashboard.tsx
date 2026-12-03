@@ -99,18 +99,18 @@ export const Dashboard: React.FC = () => {
           - Section 2: Word-Synced Lyrics Feature Block
           - Seamless, unified white canvas with zero visible boundaries
          ========================================================================= */}
-      <div className="w-full bg-white pb-6 sm:pb-10">
+      <div className="w-full bg-white pb-4 sm:pb-10">
         {/* Section 1: Hero Headline (Centered container) */}
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-2 md:pt-4">
-          <section className="flex flex-col items-center text-center space-y-4">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 md:pt-4">
+          <section className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
             {/* Announcement Pill */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-electric-violet/10 border border-electric-violet/20 shadow-xs hover:border-electric-violet/40 transition-all cursor-default">
-              <Sparkles className="w-3.5 h-3.5 text-lilac-accent animate-pulse" />
-              <span className="text-xs font-sans text-indigo-ink font-medium tracking-tight">
+            <div className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-electric-violet/10 border border-electric-violet/20 shadow-xs hover:border-electric-violet/40 transition-all cursor-default">
+              <Sparkles className="w-3.5 h-3.5 text-lilac-accent animate-pulse shrink-0" />
+              <span className="text-[11px] sm:text-xs font-sans text-indigo-ink font-medium tracking-tight leading-snug">
                 {isAdmin
                   ? 'System Administrator Workspace'
                   : isHospitalSubAdmin
-                    ? `Hospital Admin: ${currentUser?.institution} (Full Clinical & Administrative Authority)`
+                    ? `Hospital Admin: ${currentUser?.institution}`
                     : isEducationalSubAdmin
                       ? `College Admin: ${currentUser?.institution}`
                       : 'AI Orthodontics is here!'}
@@ -118,11 +118,11 @@ export const Dashboard: React.FC = () => {
             </div>
 
             {/* Hero Headline Block */}
-            <div className="max-w-3xl mx-auto space-y-3">
-              <h1 className="font-display text-[34px] sm:text-5xl md:text-6xl lg:text-7xl font-normal text-indigo-ink tracking-tight leading-[0.98]">
+            <div className="max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
+              <h1 className="font-display text-[34px] sm:text-5xl md:text-6xl lg:text-7xl font-normal text-indigo-ink tracking-tight leading-[1.02] sm:leading-[0.96]">
                 Science-backed<br />Orthodontic AI<br />you can trust
               </h1>
-              <p className="text-base sm:text-lg text-lavender-mist font-normal max-w-xl mx-auto leading-relaxed">
+              <p className="text-sm sm:text-lg text-lavender-mist font-normal max-w-xl mx-auto leading-relaxed px-2 sm:px-0">
                 Focused on facial profile aesthetics and clinical precision
               </p>
             </div>
@@ -135,7 +135,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* SECTION 2: WORD-SYNCED LYRICS FEATURE BLOCK */}
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-2 sm:pt-6">
           <WordSyncedLyrics />
         </div>
       </div>
@@ -147,12 +147,12 @@ export const Dashboard: React.FC = () => {
           - Section 5: Recent Profile Analyses Table (Scoped to role)
           - Section 6: Orthodontic & Clinical Validation Cards
          ========================================================================= */}
-      <div className="w-full bg-porcelain pt-16 sm:pt-24 pb-20 sm:pb-28 border-t border-fog/40">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-20">
+      <div className="w-full bg-porcelain pt-12 sm:pt-24 pb-16 sm:pb-28 border-t border-fog/40">
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 space-y-12 sm:space-y-20">
 
           {/* Section 3: Multi-Phone Showcase Card */}
-          <section className="w-full max-w-4xl mx-auto px-2">
-            <div className="bg-paper-white rounded-[36px] sm:rounded-[44px] p-6 sm:p-10 md:p-12 shadow-lovi border border-fog/40 flex flex-col justify-between space-y-8 transition-all hover:border-fog/70">
+          <section className="w-full max-w-4xl mx-auto sm:px-2">
+            <div className="bg-paper-white rounded-[28px] sm:rounded-[44px] p-5 sm:p-10 md:p-12 shadow-lovi border border-fog/40 flex flex-col justify-between space-y-6 sm:space-y-8 transition-all hover:border-fog/70">
               {/* Trio of Phones Graphic */}
               <div className="w-full flex justify-center py-2">
                 <img
@@ -176,24 +176,24 @@ export const Dashboard: React.FC = () => {
                 {(isDoctor || isHospitalSubAdmin) ? (
                   <button
                     onClick={() => navigate('/new-analysis')}
-                    className="flex items-center gap-3 px-5 py-3 rounded-full bg-electric-violet/10 hover:bg-electric-violet/20 border border-electric-violet/30 text-indigo-ink font-medium transition-all hover:scale-105 active:scale-95 group cursor-pointer"
+                    className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3 px-5 py-3 rounded-full bg-electric-violet/10 hover:bg-electric-violet/20 border border-electric-violet/30 text-indigo-ink font-medium transition-all hover:scale-105 active:scale-95 group cursor-pointer"
                     title="Launch Facial Scanner"
                   >
                     <span className="text-sm font-medium">Start Facial Scan</span>
-                    <div className="w-9 h-9 rounded-full bg-paper-white shadow-xs flex items-center justify-center text-electric-violet group-hover:scale-110 transition-transform">
+                    <div className="w-9 h-9 rounded-full bg-paper-white shadow-xs flex items-center justify-center text-electric-violet group-hover:scale-110 transition-transform shrink-0">
                       <ScanFace className="w-4 h-4 text-indigo-ink" />
                     </div>
                   </button>
                 ) : (
                   <button
                     onClick={() => navigate(`${rolePrefix}/reports`)}
-                    className="flex items-center gap-3 px-5 py-3 rounded-full bg-indigo-ink text-paper-white hover:bg-indigo-ink/90 font-medium transition-all hover:scale-105 active:scale-95 group cursor-pointer shadow-lovi"
+                    className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3 px-5 py-3 rounded-full bg-indigo-ink text-paper-white hover:bg-indigo-ink/90 font-medium transition-all hover:scale-105 active:scale-95 group cursor-pointer shadow-lovi"
                     title="View Clinical Reports"
                   >
                     <span className="text-sm font-medium">
                       {isAdmin ? 'View All Platform Reports' : 'View Institute Reports'}
                     </span>
-                    <div className="w-9 h-9 rounded-full bg-paper-white/10 shadow-xs flex items-center justify-center text-paper-white group-hover:scale-110 transition-transform">
+                    <div className="w-9 h-9 rounded-full bg-paper-white/10 shadow-xs flex items-center justify-center text-paper-white group-hover:scale-110 transition-transform shrink-0">
                       <FileText className="w-4 h-4 text-paper-white" />
                     </div>
                   </button>

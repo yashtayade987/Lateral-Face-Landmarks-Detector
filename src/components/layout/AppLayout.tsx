@@ -23,17 +23,17 @@ export const AppLayout: React.FC = () => {
           <Outlet />
         </main>
       ) : isAnalysisPage ? (
-        <main className="flex-1 w-full max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-5 md:py-6">
+        <main className="flex-1 w-full max-w-[1560px] mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-6">
           <Outlet />
         </main>
       ) : (
-        <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-8 md:py-12">
+        <main className="flex-1 w-full max-w-[1200px] mx-auto px-3 sm:px-6 py-6 md:py-12">
           <Outlet />
         </main>
       )}
 
       {/* Subtle Clinical Minimal Footer */}
-      <footer className="w-full border-t border-fog/60 bg-paper-white/50 py-8 px-6 mt-16 text-center text-xs text-lavender-mist">
+      <footer className="w-full border-t border-fog/60 bg-paper-white/50 py-6 sm:py-8 px-4 sm:px-6 mt-10 sm:mt-16 text-center text-xs text-lavender-mist">
         <div className={`${isAnalysisPage ? 'max-w-[1560px]' : 'max-w-[1200px]'} mx-auto flex flex-col sm:flex-row items-center justify-between gap-4`}>
           <div className="flex items-center gap-2">
             <span className="font-display font-semibold text-indigo-ink text-sm">Lóvi CephaMetrics™</span>

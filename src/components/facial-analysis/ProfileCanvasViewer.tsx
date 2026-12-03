@@ -1127,7 +1127,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
         {/* Hover Tooltip Overlay with Anatomical Details */}
         {hoveredPoint && !contextMenu && !draggingLandmarkKey && (
-          <div className="absolute top-4 left-4 z-30 max-w-xs p-3 rounded-xl bg-slate-900/95 text-white border border-slate-700/80 shadow-2xl backdrop-blur-md pointer-events-none animate-in fade-in duration-100">
+          <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-30 max-w-[calc(100%-1.25rem)] sm:max-w-xs p-3 rounded-xl bg-slate-900/95 text-white border border-slate-700/80 shadow-2xl backdrop-blur-md pointer-events-none animate-in fade-in duration-100">
             <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-1.5">
               <div className="flex items-center gap-1.5">
                 <span

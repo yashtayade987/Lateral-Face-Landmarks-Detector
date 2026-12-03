@@ -17,7 +17,7 @@ export const MeasurementSummaryTable: React.FC<MeasurementSummaryTableProps> = (
 }) => {
   return (
     <div className="w-full overflow-hidden rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm">
-      <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
             Facial Measurement Summary Table
@@ -26,13 +26,13 @@ export const MeasurementSummaryTable: React.FC<MeasurementSummaryTableProps> = (
             Calibrated values against Thiruvananthapuram, Kerala preschool normative baseline (IJCPD 2019)
           </p>
         </div>
-        <span className="text-xs font-mono text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+        <span className="text-xs font-mono text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md whitespace-nowrap">
           {measurements.length} Measurements
         </span>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
+        <table className="w-full min-w-[760px] text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/50 text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
               <th className="py-3 px-4">#</th>

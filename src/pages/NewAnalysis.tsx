@@ -205,9 +205,9 @@ export const NewAnalysis: React.FC = () => {
   return (
     <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-200">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-fog/60 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-fog/60 pb-5">
         <div>
-          <h1 className="font-display text-3xl font-normal text-indigo-ink">
+          <h1 className="font-display text-2xl sm:text-3xl font-normal text-indigo-ink">
             New Facial Profile Analysis
           </h1>
           <p className="text-sm text-lavender-mist mt-0.5">
@@ -255,8 +255,8 @@ export const NewAnalysis: React.FC = () => {
       </div>
 
       {/* Section B: Photograph Upload */}
-      <div className="rounded-card bg-paper-white p-6 shadow-lovi space-y-4">
-        <div className="flex items-center justify-between border-b border-fog/40 pb-3">
+      <div className="rounded-card bg-paper-white p-4 sm:p-6 shadow-lovi space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fog/40 pb-3">
           <div>
             <h3 className="font-display text-base font-medium text-indigo-ink">
               Lateral Profile Photograph

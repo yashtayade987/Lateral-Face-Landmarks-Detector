@@ -138,15 +138,15 @@ export const MeasurementReference: React.FC = () => {
 
           {/* Right: Detailed Measurement Scientific Dossier */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-5">
+            <div className="p-4 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-5">
               {/* Top Banner */}
-              <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-md bg-sky-600 text-white flex items-center justify-center font-mono font-bold text-xs">
+                    <span className="w-6 h-6 rounded-md bg-sky-600 text-white flex items-center justify-center font-mono font-bold text-xs shrink-0">
                       #{selectedMeasurement.number}
                     </span>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
                       {selectedMeasurement.name}
                     </h3>
                   </div>
@@ -155,7 +155,7 @@ export const MeasurementReference: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="text-right font-mono">
+                <div className="text-left sm:text-right font-mono shrink-0">
                   <span className="text-xl font-black text-sky-600 dark:text-sky-400">
                     {selectedMeasurement.researchNormPreschool.mean} {selectedMeasurement.unit}
                   </span>
@@ -201,7 +201,7 @@ export const MeasurementReference: React.FC = () => {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Normative Data (Kerala Preschool Children, N=250)
                 </h4>
-                <div className="grid grid-cols-3 gap-3 text-center text-xs font-mono">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center text-xs font-mono">
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
                     <span className="text-[10.5px] text-slate-400 block font-sans">Combined Mean</span>
                     <strong className="text-sm font-bold text-slate-900 dark:text-slate-100">

@@ -184,7 +184,7 @@ export const PatientForm: React.FC<PatientFormProps> = ({
           </label>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 pl-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 pl-0 sm:pl-6">
           <input
             type="text"
             {...register('guardianName')}

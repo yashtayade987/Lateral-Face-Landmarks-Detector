@@ -209,7 +209,7 @@ export const ViewerToolbar: React.FC<ViewerToolbarProps> = ({
             <button
               onClick={toggleShowContours}
               className={cn(
-                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-colors hidden md:flex',
+                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium transition-colors',
                 viewerSettings.showContours
                   ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800'
                   : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -224,7 +224,7 @@ export const ViewerToolbar: React.FC<ViewerToolbarProps> = ({
         <button
           onClick={toggleShowGrid}
           className={cn(
-            'p-1.5 rounded-lg font-medium transition-colors hidden sm:block',
+            'p-1.5 rounded-lg font-medium transition-colors',
             viewerSettings.showGrid
               ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-800'
               : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'

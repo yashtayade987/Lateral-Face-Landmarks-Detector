@@ -146,7 +146,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           className={cn(
-            'group relative flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed transition-all cursor-pointer select-none text-center',
+            'group relative flex flex-col items-center justify-center p-5 sm:p-8 rounded-2xl border-2 border-dashed transition-all cursor-pointer select-none text-center',
             isDragging
               ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/30'
               : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60'
@@ -224,9 +224,9 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       {/* When image preview is ready */}
       {image && (
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
-          <div className="flex flex-col md:flex-row items-center gap-6 p-5">
+          <div className="flex flex-col md:flex-row items-center md:items-start gap-4 sm:gap-6 p-4 sm:p-5">
             {/* Image Preview Box */}
-            <div className="relative w-44 h-56 rounded-xl bg-slate-900 border border-slate-700/60 overflow-hidden flex-shrink-0 flex items-center justify-center group shadow-md">
+            <div className="relative w-full max-w-[200px] sm:w-44 h-52 sm:h-56 rounded-xl bg-slate-900 border border-slate-700/60 overflow-hidden flex-shrink-0 flex items-center justify-center group shadow-md">
               <img
                 src={image.previewUrl}
                 alt="Uploaded Profile Preview"
@@ -246,15 +246,15 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             </div>
 
             {/* Metadata & Actions */}
-            <div className="flex-1 min-w-0 space-y-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+            <div className="flex-1 w-full min-w-0 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate max-w-full">
                       {image.name}
                     </h4>
                     {image.isSample && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 whitespace-nowrap">
                         Research Sample
                       </span>
                     )}
@@ -264,7 +264,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <Button
                     type="button"
                     variant="outline"

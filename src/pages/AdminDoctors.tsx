@@ -232,7 +232,7 @@ export const AdminDoctors: React.FC = () => {
 
       {/* Action Notice Toast */}
       {actionNotice && (
-        <div className="p-3.5 rounded-2xl bg-verified-green/10 border border-verified-green/20 text-verified-green text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-verified-green/10 border border-verified-green/20 text-verified-green text-xs flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
             <span className="font-medium">{actionNotice}</span>
@@ -448,18 +448,18 @@ export const AdminDoctors: React.FC = () => {
                       {doc.speciality}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-graphite/80">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs text-graphite/80">
                       <span className="flex items-center gap-1">
-                        <Building2 className="w-3.5 h-3.5 text-lavender-mist" />
+                        <Building2 className="w-3.5 h-3.5 text-lavender-mist shrink-0" />
                         <span>{doc.institution}</span>
                       </span>
-                      <span>•</span>
+                      <span className="hidden sm:inline">•</span>
                       <span className="flex items-center gap-1 font-mono text-[11px] bg-porcelain px-2 py-0.5 rounded border border-fog/60">
-                        <FileBadge className="w-3 h-3 text-indigo-ink" />
+                        <FileBadge className="w-3 h-3 text-indigo-ink shrink-0" />
                         <span>License: {doc.licenseNumber}</span>
                       </span>
-                      <span>•</span>
-                      <span className="text-[11px] text-lavender-mist">
+                      <span className="hidden sm:inline">•</span>
+                      <span className="text-[11px] text-lavender-mist break-all">
                         {doc.email}
                       </span>
                     </div>

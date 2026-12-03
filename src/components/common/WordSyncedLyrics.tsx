@@ -204,23 +204,23 @@ export const WordSyncedLyrics: React.FC = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[175vh] sm:h-[210vh] select-none"
+      className="relative w-full h-[135svh] sm:h-[210vh] select-none"
     >
       {/* Sticky reading stage pinned comfortably in viewport */}
-      <div className="sticky top-[18vh] sm:top-[22vh] w-full max-w-3xl mx-auto px-4 sm:px-6">
-        <div className="space-y-8 sm:space-y-12 text-left">
+      <div className="sticky top-[13vh] sm:top-[22vh] w-full max-w-3xl mx-auto px-3 sm:px-6">
+        <div className="space-y-5 sm:space-y-12 text-left">
           {/* Paragraph 1: Headline Statement (0.00 to 0.22) */}
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.12] tracking-tight">
+          <h2 className="font-display text-[23px] sm:text-4xl md:text-5xl leading-[1.15] sm:leading-[1.12] tracking-tight">
             {renderTokens(PARAGRAPH_1, 0.0, 0.24, true)}
           </h2>
 
           {/* Paragraph 2: Core feature statement with inline icons (0.24 to 0.72) */}
-          <p className="font-display text-2xl sm:text-3xl md:text-4xl leading-[1.28] tracking-tight">
+          <p className="font-display text-[19px] sm:text-3xl md:text-4xl leading-[1.3] sm:leading-[1.28] tracking-tight">
             {renderTokens(PARAGRAPH_2, 0.24, 0.72)}
           </p>
 
           {/* Paragraph 3: AI Questions / Certification (0.72 to 1.00) */}
-          <p className="font-display text-2xl sm:text-3xl md:text-4xl leading-[1.28] tracking-tight">
+          <p className="font-display text-[19px] sm:text-3xl md:text-4xl leading-[1.3] sm:leading-[1.28] tracking-tight">
             {renderTokens(PARAGRAPH_3, 0.72, 1.0)}
           </p>
         </div>

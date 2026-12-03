@@ -181,8 +181,8 @@ export const Settings: React.FC = () => {
       </div>
 
       {/* 3. AI Inference & Backend Integration Staging */}
-      <div className="p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4 text-xs">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
             <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <Cpu className="w-4 h-4 text-sky-600" />

@@ -79,7 +79,7 @@ export const Reports: React.FC = () => {
             />
           </div>
 
-          <div className="space-y-2 max-h-[700px] overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-[340px] lg:max-h-[700px] overflow-y-auto pr-1">
             {filteredAnalyses.map((a) => {
               const isSelected = selectedAnalysis?.id === a.id;
               return (

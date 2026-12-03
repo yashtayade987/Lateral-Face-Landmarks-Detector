@@ -72,7 +72,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleExportCsv}>
             <FileSpreadsheet className="w-3.5 h-3.5 mr-1 text-emerald-600" />
             Export CSV
@@ -91,10 +91,10 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
       {/* Printable Clinical Report Container */}
       <div
         ref={reportRef}
-        className="print-page w-full bg-white text-slate-900 p-8 sm:p-12 rounded-2xl border border-slate-200 shadow-lg space-y-8 max-w-4xl mx-auto"
+        className="print-page w-full bg-white text-slate-900 p-4 sm:p-8 md:p-12 rounded-2xl border border-slate-200 shadow-lg space-y-6 sm:space-y-8 max-w-4xl mx-auto"
       >
         {/* Header Branding */}
-        <div className="border-b-2 border-slate-900 pb-6 flex items-start justify-between">
+        <div className="border-b-2 border-slate-900 pb-5 sm:pb-6 flex flex-col sm:flex-row items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-sky-700">
               <Activity className="w-6 h-6 stroke-[2.5]" />
@@ -110,7 +110,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
             </p>
           </div>
 
-          <div className="text-right space-y-1 font-mono text-xs">
+          <div className="text-left sm:text-right space-y-1 font-mono text-xs">
             <div className="px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-slate-800 font-bold inline-block">
               {report.meta.reportId}
             </div>
@@ -202,55 +202,57 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 border-b border-slate-200 pb-1">
             Quantitative Facial Measurements (Gautam et al., 2019 Research Norms)
           </h4>
-          <table className="w-full text-left text-xs border border-slate-200">
-            <thead>
-              <tr className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200 text-[11px]">
-                <th className="py-2 px-3">#</th>
-                <th className="py-2 px-3">Measurement Parameter</th>
-                <th className="py-2 px-3">AI Result</th>
-                <th className="py-2 px-3">Baseline Norm</th>
-                <th className="py-2 px-3">Difference (Δ)</th>
-                <th className="py-2 px-3">Confidence</th>
-                <th className="py-2 px-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 font-mono">
-              {analysis.measurements.map((m) => {
-                const normMean = m.referenceData?.mean;
-                const normSd = m.referenceData?.stdDev;
-                const diff = m.differenceFromNorm;
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full min-w-[600px] text-left text-xs">
+              <thead>
+                <tr className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200 text-[11px]">
+                  <th className="py-2 px-3">#</th>
+                  <th className="py-2 px-3">Measurement Parameter</th>
+                  <th className="py-2 px-3">AI Result</th>
+                  <th className="py-2 px-3">Baseline Norm</th>
+                  <th className="py-2 px-3">Difference (Δ)</th>
+                  <th className="py-2 px-3">Confidence</th>
+                  <th className="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 font-mono">
+                {analysis.measurements.map((m) => {
+                  const normMean = m.referenceData?.mean;
+                  const normSd = m.referenceData?.stdDev;
+                  const diff = m.differenceFromNorm;
 
-                return (
-                  <tr key={m.id} className="text-slate-800">
-                    <td className="py-2 px-3 text-slate-400 font-bold">{m.order}</td>
-                    <td className="py-2 px-3 font-sans font-semibold text-slate-900">{m.name}</td>
-                    <td className="py-2 px-3 font-bold text-sky-800">{m.value} {m.unit}</td>
-                    <td className="py-2 px-3 text-slate-600">{normMean} ± {normSd}{m.unit}</td>
-                    <td className="py-2 px-3 font-bold">
-                      {diff !== undefined ? (diff > 0 ? `+${diff}` : diff) : '—'} {m.unit}
-                    </td>
-                    <td className="py-2 px-3 text-slate-600">{(m.confidence * 100).toFixed(0)}%</td>
-                    <td className="py-2 px-3 font-sans">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        m.status === 'within_norm' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {m.status === 'within_norm' ? 'Within Norm' : 'Borderline'}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  return (
+                    <tr key={m.id} className="text-slate-800">
+                      <td className="py-2 px-3 text-slate-400 font-bold">{m.order}</td>
+                      <td className="py-2 px-3 font-sans font-semibold text-slate-900">{m.name}</td>
+                      <td className="py-2 px-3 font-bold text-sky-800">{m.value} {m.unit}</td>
+                      <td className="py-2 px-3 text-slate-600">{normMean} ± {normSd}{m.unit}</td>
+                      <td className="py-2 px-3 font-bold">
+                        {diff !== undefined ? (diff > 0 ? `+${diff}` : diff) : '—'} {m.unit}
+                      </td>
+                      <td className="py-2 px-3 text-slate-600">{(m.confidence * 100).toFixed(0)}%</td>
+                      <td className="py-2 px-3 font-sans">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          m.status === 'within_norm' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {m.status === 'within_norm' ? 'Within Norm' : 'Borderline'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Measurement #10 Detail: Upper & Lower Lip Projections */}
         {analysis.measurements.find(m => m.id === 'lip_projections')?.subMeasurements && (
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs">
             <h5 className="font-bold text-slate-800 mb-1">Measurement #10 Sub-Components: Bimaxillary Lip Projections</h5>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               {analysis.measurements.find(m => m.id === 'lip_projections')?.subMeasurements?.map((s) => (
-                <div key={s.id} className="flex justify-between font-mono text-[11px] p-2 bg-white rounded border border-slate-200">
+                <div key={s.id} className="flex flex-wrap justify-between gap-1 font-mono text-[11px] p-2 bg-white rounded border border-slate-200">
                   <span className="text-slate-600">{s.name}:</span>
                   <span className="font-bold text-slate-900">{s.value} {s.unit} (Norm: {s.referenceMean} ± {s.referenceStdDev}mm)</span>
                 </div>
@@ -275,16 +277,16 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
             {report.meta.disclaimer}
           </p>
 
-          <div className="grid grid-cols-2 pt-6 text-xs text-slate-800">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 sm:pt-6 text-xs text-slate-800">
             <div>
               <p className="font-mono text-[11px] text-slate-400">RESEARCH OPERATOR</p>
-              <p className="font-bold mt-4">Dr. Sheela S., MDS</p>
+              <p className="font-bold mt-2 sm:mt-4">Dr. Sheela S., MDS</p>
               <p className="text-[10px] text-slate-500">Dept. of Pedodontics & Preventive Dentistry</p>
             </div>
-            <div className="text-right">
+            <div className="text-left sm:text-right">
               <p className="font-mono text-[11px] text-slate-400">ANALYSIS VERIFICATION</p>
-              <p className="font-bold mt-4">ELECTRONICALLY STAMPED</p>
-              <p className="text-[10px] font-mono text-slate-500">{new Date().toISOString()}</p>
+              <p className="font-bold mt-2 sm:mt-4">ELECTRONICALLY STAMPED</p>
+              <p className="text-[10px] font-mono text-slate-500 break-all">{new Date().toISOString()}</p>
             </div>
           </div>
         </div>

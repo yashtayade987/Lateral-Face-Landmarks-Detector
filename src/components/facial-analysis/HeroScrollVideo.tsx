@@ -191,17 +191,17 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[150vh] sm:h-[170vh] select-none"
+      className="relative w-full h-[115svh] sm:h-[170vh] select-none"
     >
       {/* Sticky presentation stage positioned comfortably below the navigation header */}
-      <div className="sticky top-[58px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-2 sm:pt-4">
-        {/* Video Canvas Frame - End-to-end full browser width, zero glow, exact tight height */}
+      <div className="sticky top-[56px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-1 sm:pt-4">
+        {/* Video Canvas Frame - Centered aspect-preserved hero stage on phones, full width on tablet/desktop */}
         <div className="relative w-full flex items-center justify-center overflow-hidden">
           <canvas
             ref={canvasRef}
             width={1920}
             height={960}
-            className="w-full h-auto object-cover block select-none bg-white"
+            className="h-[46svh] w-auto max-w-none shrink-0 sm:w-full sm:h-auto sm:max-w-full block select-none bg-white"
             style={{ aspectRatio: '1920 / 960' }}
           />
 

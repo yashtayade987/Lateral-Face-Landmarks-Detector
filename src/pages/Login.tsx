@@ -208,7 +208,7 @@ export const Login: React.FC = () => {
       </div>
 
       {/* Main Form Card */}
-      <div className="bg-paper-white rounded-card p-6 sm:p-8 shadow-lovi space-y-6">
+      <div className="bg-paper-white rounded-card p-4 sm:p-8 shadow-lovi space-y-6">
         {/* Error notification */}
         {error && (
           <div className="p-3.5 rounded-2xl bg-alert-rose/10 border border-alert-rose/20 text-alert-rose text-xs flex items-start gap-2.5">
