@@ -1293,29 +1293,6 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                         </g>
                       )}
 
-                      {/* Trace line from original AI prediction to current doctor position */}
-                      {isCorrected && lm.originalGemini && (
-                        <g opacity="0.45" pointerEvents="none">
-                          <line
-                            x1={lm.originalGemini.pixelX ?? lm.originalGemini.x * width}
-                            y1={lm.originalGemini.pixelY ?? lm.originalGemini.y * height}
-                            x2={coords.x}
-                            y2={coords.y}
-                            stroke="#f59e0b"
-                            strokeWidth="1"
-                            strokeDasharray="2 2"
-                          />
-                          <circle
-                            cx={lm.originalGemini.pixelX ?? lm.originalGemini.x * width}
-                            cy={lm.originalGemini.pixelY ?? lm.originalGemini.y * height}
-                            r={1.8 * uiScale}
-                            fill="none"
-                            stroke="#06b6d4"
-                            strokeWidth="0.8"
-                          />
-                        </g>
-                      )}
-
                       {/* Doctor-edited: Small amber diamond shape */}
                       {isCorrected ? (
                         <polygon
