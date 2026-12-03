@@ -133,13 +133,13 @@ export const Header: React.FC = () => {
   const scanPath = '/new-analysis';
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-paper-white/95 backdrop-blur-md border-b border-fog/60 px-4 sm:px-6 lg:px-8 py-2.5 transition-all">
-      <div className="w-full relative flex items-center justify-between">
+    <header className="sticky top-0 z-30 w-full bg-paper-white/95 backdrop-blur-md border-b border-fog/60 px-3 sm:px-6 lg:px-8 py-2.5 transition-all">
+      <div className="w-full relative flex items-center justify-between gap-2">
 
         {/* =========================================================================
             GROUP 1 (LEFT): BRAND IDENTITY & CEPHAMETRICS BADGE (EXTREME LEFT)
            ========================================================================= */}
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 z-10">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0 z-10">
           <Link to={rolePrefix || '/'} className="flex items-center gap-2 group">
             <img
               src={loviLogo}
@@ -148,7 +148,7 @@ export const Header: React.FC = () => {
             />
           </Link>
 
-          <span className="text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-electric-violet/10 text-indigo-ink border border-electric-violet/25 select-none whitespace-nowrap shadow-3xs">
+          <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider sm:tracking-widest px-2 sm:px-2.5 py-0.5 rounded-full bg-electric-violet/10 text-indigo-ink border border-electric-violet/25 select-none whitespace-nowrap shadow-3xs">
             CephaMetrics
           </span>
 
@@ -271,7 +271,7 @@ export const Header: React.FC = () => {
 
             {/* Dropdown Menu */}
             {userMenuOpen && currentUser && (
-              <div className="absolute right-0 mt-2 w-72 bg-paper-white rounded-card p-3 shadow-lovi border border-fog/60 z-50 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-xs sm:w-72 max-h-[80dvh] overflow-y-auto bg-paper-white rounded-card p-3 shadow-lovi border border-fog/60 z-50 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
                 <div className="px-2 py-1.5 border-b border-fog/40">
                   <p className="text-xs font-semibold text-indigo-ink truncate">
                     {currentUser.name}
@@ -467,6 +467,24 @@ export const Header: React.FC = () => {
                 </Link>
               );
             })}
+
+            {/* AI Engine Status in Mobile Drawer */}
+            <Link
+              to={currentUser ? `${rolePrefix}/settings` : '/login'}
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-1 px-3.5 py-2 rounded-xl bg-paper-white/80 border border-fog/60 text-xs font-medium flex items-center justify-between text-indigo-ink"
+            >
+              <span className="flex items-center gap-2">
+                <Cpu className="w-3.5 h-3.5 text-indigo-ink" />
+                <span>AI Engine: <strong>Roboflow</strong></span>
+              </span>
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className={`inline-flex rounded-full h-2 w-2 ${isAiOnline ? 'bg-verified-green' : 'bg-alert-rose'}`} />
+                <span className={isAiOnline ? 'text-verified-green' : 'text-alert-rose'}>
+                  {isAiOnline ? 'Online' : 'Offline'}
+                </span>
+              </span>
+            </Link>
 
             {/* Mobile Profile & Sign Out CTA if signed in */}
             {currentUser && (

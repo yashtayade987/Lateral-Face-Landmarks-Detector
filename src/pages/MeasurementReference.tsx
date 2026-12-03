@@ -45,7 +45,7 @@ export const MeasurementReference: React.FC = () => {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+        <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
           <button
             onClick={() => setActiveTab('measurements')}
             className={`px-3 py-1.5 rounded-lg transition-all ${

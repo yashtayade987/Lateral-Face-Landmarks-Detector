@@ -61,6 +61,7 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
         card: '24px',
+        section: '32px',
         pill: '9999px',
         tag: '12px',
       },

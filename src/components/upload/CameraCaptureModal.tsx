@@ -22,6 +22,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   const [capturedPreview, setCapturedPreview] = useState<string | null>(null);
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
   const [facingRight, setFacingRight] = useState<boolean>(true);
+  const [cameraFacingMode, setCameraFacingMode] = useState<'environment' | 'user'>('environment');
   const [isInitializing, setIsInitializing] = useState<boolean>(false);
 
   const stopCameraStream = useCallback(() => {
@@ -46,9 +47,9 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
-          facingMode: 'user',
-          width: { ideal: 1920, min: 1280 },
-          height: { ideal: 1080, min: 720 },
+          facingMode: { ideal: cameraFacingMode },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
         },
         audio: false,
       });
@@ -72,7 +73,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
     } finally {
       setIsInitializing(false);
     }
-  }, [stopCameraStream]);
+  }, [stopCameraStream, cameraFacingMode]);
 
   useEffect(() => {
     if (isOpen) {
@@ -158,26 +159,26 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-150">
+      <div className="relative w-full max-w-2xl my-auto max-h-[95dvh] rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-y-auto flex flex-col text-slate-100">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <Camera className="w-5 h-5 text-sky-400" />
-            <h3 className="font-bold text-sm text-slate-100">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-800 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <Camera className="w-5 h-5 text-sky-400 shrink-0" />
+            <h3 className="font-bold text-sm text-slate-100 truncate">
               Capture Lateral Profile Photograph
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Viewport Area */}
-        <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+        <div className="relative w-full aspect-[4/3] sm:aspect-video max-h-[55dvh] sm:max-h-none bg-black flex items-center justify-center overflow-hidden">
           {cameraError ? (
             <div className="p-6 text-center space-y-3 max-w-md">
               <div className="w-12 h-12 mx-auto rounded-full bg-rose-950/80 border border-rose-800 text-rose-400 flex items-center justify-center">
@@ -280,7 +281,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   </svg>
 
                   {/* Positioning instructions pill */}
-                  <div className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-[11px] font-medium text-slate-300 backdrop-blur-md">
+                  <div className="hidden sm:block absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-[11px] font-medium text-slate-300 backdrop-blur-md whitespace-nowrap">
                     Align patient's profile with the guide outline • Natural Head Position (NHP)
                   </div>
                 </div>
@@ -290,22 +291,35 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         </div>
 
         {/* Footer Controls */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-slate-900 border-t border-slate-800">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 bg-slate-900 border-t border-slate-800">
+          <div className="flex flex-wrap items-center gap-2">
             {!capturedPreview && !cameraError && (
-              <button
-                type="button"
-                onClick={() => setFacingRight((prev) => !prev)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
-                title="Switch alignment orientation"
-              >
-                <FlipHorizontal className="w-3.5 h-3.5" />
-                <span>Orientation: Facing {facingRight ? 'Right' : 'Left'}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setFacingRight((prev) => !prev)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
+                  title="Switch alignment orientation"
+                >
+                  <FlipHorizontal className="w-3.5 h-3.5" />
+                  <span>Facing {facingRight ? 'Right' : 'Left'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCameraFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
+                  }
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
+                  title="Switch between rear and front camera"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>{cameraFacingMode === 'environment' ? 'Rear Cam' : 'Front Cam'}</span>
+                </button>
+              </>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             {capturedPreview ? (
               <>
                 <Button variant="outline" size="sm" onClick={handleRetake}>

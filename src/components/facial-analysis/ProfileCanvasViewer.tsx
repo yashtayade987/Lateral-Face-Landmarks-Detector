@@ -124,6 +124,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     selectedMeasurementId,
     setZoom,
     setPan,
+    selectedLandmarkKey,
     setSelectedLandmarkKey,
     toggleShowOnlySelectedMarkers
   } = useAppStore();
@@ -133,9 +134,9 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
   const height = activeAnalysis.imageDimensions?.height || 1000;
   const isApproved = Boolean(
     activeAnalysis.isApproved ||
-      (activeAnalysis.status === 'completed' &&
-        activeAnalysis.measurements &&
-        activeAnalysis.measurements.length > 0)
+    (activeAnalysis.status === 'completed' &&
+      activeAnalysis.measurements &&
+      activeAnalysis.measurements.length > 0)
   );
 
   // Active measurement object (only active on Result view after approval)
@@ -166,8 +167,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     const targetSet = hasRoboflow
       ? all.filter((lm) => ROBOFLOW_KEYS.has(lm.id))
       : hasCanonical
-      ? all.filter((lm) => CANONICAL_KEYS.has(lm.id))
-      : all;
+        ? all.filter((lm) => CANONICAL_KEYS.has(lm.id))
+        : all;
 
     if (isApproved && viewerSettings.showOnlySelectedMarkers && activeMeasurement) {
       return targetSet.filter((lm) => activeLandmarkKeys.has(lm.id));
@@ -292,9 +293,9 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           // Tangent calculation approximation using forehead glabella and nasal dorsum
           const dorsumPt = activeAnalysis.contourPaths?.['nasal_dorsum']?.points?.[3]
             ? {
-                x: activeAnalysis.contourPaths['nasal_dorsum'].points[3].x * width,
-                y: activeAnalysis.contourPaths['nasal_dorsum'].points[3].y * height
-              }
+              x: activeAnalysis.contourPaths['nasal_dorsum'].points[3].x * width,
+              y: activeAnalysis.contourPaths['nasal_dorsum'].points[3].y * height
+            }
             : cm || { x: n.x + 20, y: n.y + 40 };
           const angleVal = calculateAngleDegrees(g, n, dorsumPt);
           const diff = Number((angleVal - mean).toFixed(1));
@@ -592,9 +593,11 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     [setZoom]
   );
 
-  // Canvas Pan Handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0 || draggingLandmarkKey) return;
+  // Canvas Pan & Drag Pointer Handlers (supports both mouse and touch)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if ((e.pointerType === 'mouse' && e.button !== 0) || draggingLandmarkKey) return;
+    // Allow natural vertical page scroll on touch when not zoomed in
+    if (e.pointerType === 'touch' && viewerSettings.zoom <= 1) return;
     setIsPanning(true);
     setPanStart({
       x: e.clientX - viewerSettings.pan.x,
@@ -602,9 +605,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     });
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: React.PointerEvent) => {
     if (draggingLandmarkKey) {
-      // Landmark dragging in progress
       const svgCoords = clientToSvgCoords(e.clientX, e.clientY);
       if (svgCoords) {
         applyLandmarkUpdate(draggingLandmarkKey, svgCoords, false);
@@ -617,7 +619,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     }
   };
 
-  const handleMouseUp = () => {
+  const handlePointerUp = () => {
     if (draggingLandmarkKey) {
       // Finalize drag: record history and snapshot
       const current = activeAnalysis.landmarks[draggingLandmarkKey];
@@ -634,16 +636,16 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     setIsPanning(false);
   };
 
-  // Landmark Node Pointer Down (Initiates Dragging)
+  // Landmark Node Pointer Down (Initiates Dragging via Mouse or Touch)
   const handleLandmarkPointerDown = (
     e: React.PointerEvent,
     lm: FacialLandmark
   ) => {
-    if (e.button !== 0) return; // Only primary button drags
+    if (e.pointerType === 'mouse' && e.button !== 0) return; // Only primary mouse button or touch/pen drags
     e.stopPropagation();
 
-    // Capture pointer
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    // Capture pointer on the landmark group so dragging smoothly tracks finger/mouse
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
 
     setDraggingLandmarkKey(lm.id);
     setSelectedLandmarkKey(lm.id);
@@ -698,7 +700,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             </>
           ) : (
             <span className="text-slate-500">
-              Right-click any landmark to edit or view info • Drag to reposition
+              Drag any marker to reposition • Select a point to inspect details
             </span>
           )}
 
@@ -709,7 +711,17 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {selectedLandmarkKey && activeAnalysis.landmarks[selectedLandmarkKey] && (
+            <button
+              type="button"
+              onClick={() => setInfoModalLandmark(activeAnalysis.landmarks[selectedLandmarkKey])}
+              className="px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-700 hover:bg-sky-200/80 dark:bg-sky-900/50 dark:text-sky-300 text-[11px] font-semibold transition-colors cursor-pointer"
+            >
+              Inspect {activeAnalysis.landmarks[selectedLandmarkKey].abbreviation}
+            </button>
+          )}
+
           {isAnyManuallyCorrected && (
             <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -732,17 +744,19 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
       <div
         ref={containerRef}
         onWheel={handleWheel}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onPointerLeave={handlePointerUp}
         className={cn(
-          'relative w-full h-[620px] rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden select-none',
+          'relative w-full h-[380px] sm:h-[500px] lg:h-[620px] rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden select-none',
+          draggingLandmarkKey || viewerSettings.zoom > 1 ? 'touch-none' : 'touch-pan-y',
           draggingLandmarkKey
             ? 'cursor-grabbing'
             : isPanning
-            ? 'cursor-grabbing'
-            : 'cursor-grab'
+              ? 'cursor-grabbing'
+              : 'cursor-grab'
         )}
       >
         {/* Transformable Canvas Container */}
@@ -758,7 +772,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           <svg
             ref={svgRef}
             viewBox={`0 0 ${width} ${height}`}
-            className="w-auto h-full max-h-[620px] object-contain drop-shadow-2xl"
+            className="w-auto h-full max-h-[380px] sm:max-h-[500px] lg:max-h-[620px] object-contain drop-shadow-2xl"
             style={{
               filter: `brightness(${viewerSettings.brightness}%) contrast(${viewerSettings.contrast}%)`
             }}
@@ -933,16 +947,23 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                     const uiScale = Math.max(0.55, Math.max(width, height) / 620);
                     const markerRadius = (isDraggingThis ? 3.4 : isHovered ? 3.1 : 2.3) * uiScale;
                     const strokeW = (isDraggingThis || isHovered ? 1.1 : 0.85) * uiScale;
+                    const touchHitRadius = Math.max(markerRadius * 4.2, 14 * uiScale);
 
                     return (
                       <g
                         key={lm.id}
-                        className="cursor-move group"
+                        className="cursor-move group touch-none"
                         onMouseEnter={() => setHoveredPoint(lm)}
                         onMouseLeave={() => setHoveredPoint(null)}
                         onPointerDown={(e) => handleLandmarkPointerDown(e, lm)}
                         onContextMenu={(e) => handleLandmarkContextMenu(e, lm)}
                       >
+                        <circle
+                          cx={coords.x}
+                          cy={coords.y}
+                          r={touchHitRadius}
+                          fill="transparent"
+                        />
                         <circle
                           cx={coords.x}
                           cy={coords.y}
@@ -968,23 +989,30 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                   const markerColor = isCorrected
                     ? '#f59e0b'
                     : isActive
-                    ? '#38bdf8'
-                    : '#06b6d4';
+                      ? '#38bdf8'
+                      : '#06b6d4';
 
                   const outerStrokeColor = isCorrected ? '#d97706' : '#ffffff';
                   const diamondRadius = (isDraggingThis ? 3.8 : isActive ? 3.2 : isHovered ? 3.2 : 2.6) * uiScale;
                   const circleRadius = (isDraggingThis ? 3.4 : isActive ? 2.8 : isHovered ? 2.8 : 2.3) * uiScale;
                   const strokeW = (isActive || isHovered || isDraggingThis ? 1.15 : 0.85) * uiScale;
+                  const touchHitRadius = Math.max(circleRadius * 4.2, 14 * uiScale);
 
                   return (
                     <g
                       key={lm.id}
-                      className="cursor-move group"
+                      className="cursor-move group touch-none"
                       onMouseEnter={() => setHoveredPoint(lm)}
                       onMouseLeave={() => setHoveredPoint(null)}
                       onPointerDown={(e) => handleLandmarkPointerDown(e, lm)}
                       onContextMenu={(e) => handleLandmarkContextMenu(e, lm)}
                     >
+                      <circle
+                        cx={coords.x}
+                        cy={coords.y}
+                        r={touchHitRadius}
+                        fill="transparent"
+                      />
                       {/* Dragging crosshair guidance lines */}
                       {isDraggingThis && (
                         <g opacity="0.6">
@@ -1142,8 +1170,11 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
         )}
 
         {/* Canvas Status & Coordinate Badge */}
-        <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[10.5px] font-mono text-slate-400 pointer-events-none flex items-center gap-3">
-          <span>Dimensions: {width} × {height}px</span>
+        <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[10px] sm:text-[10.5px] font-mono text-slate-400 pointer-events-none flex items-center gap-2 sm:gap-3">
+          <span>
+            <span className="hidden sm:inline">Dimensions: </span>
+            {width} × {height}px
+          </span>
           <span className="w-1 h-1 rounded-full bg-slate-600" />
           <span>Zoom: {Math.round(viewerSettings.zoom * 100)}%</span>
         </div>
@@ -1154,8 +1185,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
         <div
           style={{
             position: 'fixed',
-            top: `${contextMenu.y}px`,
-            left: `${contextMenu.x}px`
+            top: `${Math.min(contextMenu.y, typeof window !== 'undefined' ? Math.max(12, window.innerHeight - 230) : contextMenu.y)}px`,
+            left: `${Math.min(contextMenu.x, typeof window !== 'undefined' ? Math.max(12, window.innerWidth - 236) : contextMenu.x)}px`
           }}
           className="z-50 w-56 rounded-xl bg-slate-900 border border-slate-700/90 shadow-2xl py-1.5 text-xs text-slate-200 animate-in fade-in duration-100"
           onClick={(e) => e.stopPropagation()}

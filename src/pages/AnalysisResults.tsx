@@ -261,7 +261,7 @@ export const AnalysisResults: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Top Bar: Patient Details, Navigation & Action Buttons */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-card bg-paper-white shadow-lovi border border-fog/40">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 sm:p-5 rounded-card bg-paper-white shadow-lovi border border-fog/40">
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="ghost"
@@ -416,17 +416,17 @@ export const AnalysisResults: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* LEFT COLUMN: Large Facial Landmark Viewer (50%) */}
         <div className="space-y-3.5">
-          <div className="flex items-center justify-between pb-2.5 border-b border-fog/50 min-h-[52px]">
-            <div>
+          <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 pb-2.5 border-b border-fog/50 min-h-[52px]">
+            <div className="min-w-0">
               <h3 className="font-display font-medium text-base text-indigo-ink flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-lilac-accent" />
-                Facial Landmark & Vector Overlay Workspace
+                <Sparkles className="w-4 h-4 text-lilac-accent shrink-0" />
+                <span>Facial Landmark & Vector Overlay Workspace</span>
               </h3>
               <p className="text-xs text-lavender-mist">
                 NHP aligned • Drag any 5px marker to adjust anatomical location
               </p>
             </div>
-            <span className="text-xs font-mono font-medium px-2.5 py-0.5 rounded-tag bg-bone text-indigo-ink border border-fog/60">
+            <span className="text-xs font-mono font-medium px-2.5 py-0.5 rounded-tag bg-bone text-indigo-ink border border-fog/60 whitespace-nowrap shrink-0">
               {isApproved
                 ? `${analysis.detectedLandmarksCount || Object.keys(analysis.landmarks || {}).length} Points • ${Object.keys(analysis.contourPaths || {}).length || 8} Contours`
                 : `${analysis.detectedLandmarksCount || Object.keys(analysis.landmarks || {}).length} Landmark Markers`}
@@ -537,7 +537,7 @@ export const AnalysisResults: React.FC = () => {
                   <span className="font-display font-medium text-indigo-ink shrink-0">
                     Step 1 Mandatory:
                   </span>
-                  <span className="text-graphite/80 truncate">
+                  <span className="text-graphite/80">
                     Verify anatomical markers before entering camera distance
                   </span>
                 </>
@@ -548,9 +548,9 @@ export const AnalysisResults: React.FC = () => {
             </span>
           </div>
 
-          {/* Level 3: Main Area (exact h-[530px], matching Canvas h-[530px]) */}
+          {/* Level 3: Main Area (h-[530px] on desktop lg+, natural stack/min-h on mobile) */}
           {isApproved && analysis.measurements && analysis.measurements.length > 0 ? (
-            <div className="h-[530px] overflow-y-auto pr-1 space-y-3">
+            <div className="lg:h-[530px] lg:overflow-y-auto lg:pr-1 space-y-3">
               {displayedMeasurements.map((m) => (
                 <MeasurementCard
                   key={m.id}
@@ -561,7 +561,7 @@ export const AnalysisResults: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="h-[530px] rounded-card bg-paper-white shadow-lovi border border-fog/40 p-6 flex flex-col justify-between text-center">
+            <div className="min-h-[440px] lg:h-[530px] rounded-card bg-paper-white shadow-lovi border border-fog/40 p-4 sm:p-6 flex flex-col justify-between gap-4 text-center">
               {/* Top: Lock & Verification CTA */}
               <div className="space-y-3">
                 <div className="w-12 h-12 mx-auto rounded-full bg-bone border border-fog/50 flex items-center justify-center text-indigo-ink shadow-sm">

@@ -277,8 +277,8 @@ export const MedicallyBackedCarousel: React.FC = () => {
         onTouchEnd={handleTouchEnd}
       >
         {/* Subtle Edge Vignettes for seamless fade */}
-        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 z-10 bg-gradient-to-r from-paper-white to-transparent" />
-        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 z-10 bg-gradient-to-l from-paper-white to-transparent" />
+        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 sm:w-12 z-10 bg-gradient-to-r from-paper-white to-transparent" />
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 sm:w-12 z-10 bg-gradient-to-l from-paper-white to-transparent" />
 
         {/* 60-120fps Transform Track */}
         <div

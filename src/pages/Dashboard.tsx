@@ -119,7 +119,7 @@ export const Dashboard: React.FC = () => {
 
             {/* Hero Headline Block */}
             <div className="max-w-3xl mx-auto space-y-3">
-              <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-normal text-indigo-ink tracking-tight leading-[0.96]">
+              <h1 className="font-display text-[34px] sm:text-5xl md:text-6xl lg:text-7xl font-normal text-indigo-ink tracking-tight leading-[0.98]">
                 Science-backed<br />Orthodontic AI<br />you can trust
               </h1>
               <p className="text-base sm:text-lg text-lavender-mist font-normal max-w-xl mx-auto leading-relaxed">
@@ -283,7 +283,7 @@ export const Dashboard: React.FC = () => {
               RECENT PROFILE ANALYSES TABLE (Scoped to role or latest 5 for visitors)
              ========================================================================= */}
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h2 className="font-display text-xl sm:text-2xl text-indigo-ink font-normal">
                   Recent Profile Analyses
@@ -300,7 +300,7 @@ export const Dashboard: React.FC = () => {
               </div>
               <button
                 onClick={() => navigate(currentUser ? `${rolePrefix}/history` : '/login')}
-                className="text-xs font-medium text-indigo-ink hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium text-indigo-ink hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >
                 <span>View All Records ({totalAnalyses})</span>
                 <ChevronRight className="w-3 h-3" />
@@ -316,7 +316,7 @@ export const Dashboard: React.FC = () => {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                     <thead>
                       <tr className="border-b border-fog/60 text-lavender-mist font-medium">
                         <th className="py-3 px-4">Case ID</th>
