@@ -241,7 +241,6 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
           width: img.naturalWidth || 1280,
           height: img.naturalHeight || 720,
         },
-        isSample: false,
       });
       onClose();
     };

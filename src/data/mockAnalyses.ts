@@ -4,7 +4,6 @@ import { generateDefaultLandmarks } from './landmarksConfig';
 import { generateMeasurementsForPatient } from './mockMeasurements';
 import { generateDefaultContours } from './mockContourPaths';
 import { generateDefaultQualityCheck } from './mockQualityCheck';
-import { SAMPLE_PROFILE_SVG } from '../assets/sampleProfiles';
 
 export const INITIAL_ANALYSES: FacialAnalysis[] = [
   {
@@ -17,7 +16,7 @@ export const INITIAL_ANALYSES: FacialAnalysis[] = [
     isApproved: true,
     approvedBy: 'Dr. Sheela S.',
     approvalRevision: 1,
-    imageUrl: SAMPLE_PROFILE_SVG,
+    imageUrl: '',
     imageDimensions: { width: 800, height: 1000 },
     fileSizeKb: 1240,
     fileName: 'PT-083_lateral_profile_standard.jpg',
@@ -44,7 +43,7 @@ export const INITIAL_ANALYSES: FacialAnalysis[] = [
     isApproved: true,
     approvedBy: 'Dr. Vikram Malhotra',
     approvalRevision: 1,
-    imageUrl: SAMPLE_PROFILE_SVG,
+    imageUrl: '',
     imageDimensions: { width: 800, height: 1000 },
     fileSizeKb: 980,
     fileName: 'PT-082_profile_study.png',
@@ -71,7 +70,7 @@ export const INITIAL_ANALYSES: FacialAnalysis[] = [
     isApproved: true,
     approvedBy: 'Dr. Sheela S.',
     approvalRevision: 1,
-    imageUrl: SAMPLE_PROFILE_SVG,
+    imageUrl: '',
     imageDimensions: { width: 800, height: 1000 },
     fileSizeKb: 1450,
     fileName: 'PT-081_baseline_ortho.jpg',
@@ -98,7 +97,7 @@ export const INITIAL_ANALYSES: FacialAnalysis[] = [
     isApproved: true,
     approvedBy: 'Dr. Vikram Malhotra',
     approvalRevision: 1,
-    imageUrl: SAMPLE_PROFILE_SVG,
+    imageUrl: '',
     imageDimensions: { width: 800, height: 1000 },
     fileSizeKb: 1110,
     fileName: 'PT-085_lateral_distal_step.jpg',
@@ -125,7 +124,7 @@ export const INITIAL_ANALYSES: FacialAnalysis[] = [
     isApproved: true,
     approvedBy: 'Dr. Sheela S.',
     approvalRevision: 1,
-    imageUrl: SAMPLE_PROFILE_SVG,
+    imageUrl: '',
     imageDimensions: { width: 800, height: 1000 },
     fileSizeKb: 890,
     fileName: 'PT-084_preschool_screening.png',

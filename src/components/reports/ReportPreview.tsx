@@ -174,11 +174,15 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
             <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center space-y-2">
               <p className="text-[11px] font-semibold text-slate-600">Original Profile Photograph</p>
               <div className="w-full h-64 rounded-lg bg-slate-900 overflow-hidden flex items-center justify-center">
-                <img
-                  src={analysis.imageUrl}
-                  alt="Original Profile"
-                  className="w-full h-full object-contain"
-                />
+                {analysis.imageUrl ? (
+                  <img
+                    src={analysis.imageUrl}
+                    alt="Original Profile"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <span className="text-xs text-slate-400">No photograph attached</span>
+                )}
               </div>
               <p className="text-[10px] text-slate-400 font-mono">True Horizontal Natural Head Position (NHP)</p>
             </div>
@@ -186,11 +190,15 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
             <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center space-y-2">
               <p className="text-[11px] font-semibold text-slate-600">Annotated Anatomical Landmark Overlay</p>
               <div className="w-full h-64 rounded-lg bg-slate-900 overflow-hidden flex items-center justify-center">
-                <img
-                  src={analysis.imageUrl}
-                  alt="Annotated Profile"
-                  className="w-full h-full object-contain filter contrast-125"
-                />
+                {analysis.imageUrl ? (
+                  <img
+                    src={analysis.imageUrl}
+                    alt="Annotated Profile"
+                    className="w-full h-full object-contain filter contrast-125"
+                  />
+                ) : (
+                  <span className="text-xs text-slate-400">Landmark overlay preview unavailable</span>
+                )}
               </div>
               <p className="text-[10px] text-sky-700 font-mono font-semibold">13 Soft-Tissue Anatomical Landmarks Localized</p>
             </div>

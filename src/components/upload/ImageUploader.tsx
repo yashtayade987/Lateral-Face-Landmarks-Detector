@@ -6,12 +6,10 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
   Camera,
   Info
 } from 'lucide-react';
 import { Button } from '../common/Button';
-import { SAMPLE_PROFILE_SVG } from '../../assets/sampleProfiles';
 import { CameraCaptureModal } from './CameraCaptureModal';
 import { cn } from '../../utils/cn';
 
@@ -21,7 +19,6 @@ export interface UploadedImageData {
   name: string;
   sizeKb: number;
   dimensions: { width: number; height: number };
-  isSample?: boolean;
 }
 
 export interface ImageUploaderProps {
@@ -86,7 +83,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
             name: file.name,
             sizeKb: Math.round(file.size / 1024),
             dimensions: { width: img.naturalWidth || 800, height: img.naturalHeight || 1000 },
-            isSample: false
           });
         }, 200);
       };
@@ -116,16 +112,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     if (e.target.files && e.target.files[0]) {
       processFile(e.target.files[0]);
     }
-  };
-
-  const handleLoadSample = () => {
-    onImageChange({
-      previewUrl: SAMPLE_PROFILE_SVG,
-      name: 'Kerala_Preschool_Standard_Profile_083.jpg',
-      sizeKb: 1240,
-      dimensions: { width: 800, height: 1000 },
-      isSample: true
-    });
   };
 
   return (
@@ -203,19 +189,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   <Camera className="w-3.5 h-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
                   Capture with Camera
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleLoadSample();
-                  }}
-                  className="border-dashed"
-                >
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
-                  Load Sample Research Photograph
-                </Button>
               </div>
             </>
           )}
@@ -261,11 +234,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate max-w-full">
                       {image.name}
                     </h4>
-                    {image.isSample && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 whitespace-nowrap">
-                        Research Sample
-                      </span>
-                    )}
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Ready for facial soft-tissue landmark extraction

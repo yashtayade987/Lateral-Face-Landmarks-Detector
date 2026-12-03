@@ -794,14 +794,16 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             </defs>
 
             {/* Background Medical Profile Image */}
-            <image
-              href={activeAnalysis.imageUrl}
-              x="0"
-              y="0"
-              width={width}
-              height={height}
-              preserveAspectRatio="xMidYMid meet"
-            />
+            {activeAnalysis.imageUrl && (
+              <image
+                href={activeAnalysis.imageUrl}
+                x="0"
+                y="0"
+                width={width}
+                height={height}
+                preserveAspectRatio="xMidYMid meet"
+              />
+            )}
 
             {/* Optional Calibrated Millimeter Grid */}
             {viewerSettings.showGrid && (
