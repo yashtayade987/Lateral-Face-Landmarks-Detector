@@ -101,7 +101,7 @@ export const Dashboard: React.FC = () => {
          ========================================================================= */}
       <div className="w-full bg-white pb-4 sm:pb-10">
         {/* Section 1: Hero Headline (Centered container) */}
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 md:pt-4">
+        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 md:pt-4">
           <section className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
             {/* Announcement Pill */}
             <div className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-electric-violet/10 border border-electric-violet/20 shadow-xs hover:border-electric-violet/40 transition-all cursor-default">
@@ -130,7 +130,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* SECTION 1 (CONT): HERO VIDEO */}
-        <div className="w-full">
+        <div className="relative z-0 w-full -mt-4 sm:mt-0">
           <HeroScrollVideo />
         </div>
 
@@ -315,84 +315,143 @@ export const Dashboard: React.FC = () => {
                     : 'No profile analyses recorded.'}
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="border-b border-fog/60 text-lavender-mist font-medium">
-                        <th className="py-3 px-4">Case ID</th>
-                        <th className="py-3 px-4">Patient</th>
-                        <th className="py-3 px-4">Age / Gender</th>
-                        <th className="py-3 px-4">Institute / Doctor</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-fog/40 text-graphite">
-                      {scopedAnalyses.slice(0, 5).map((a) => (
-                        <tr
-                          key={a.id}
-                          onClick={() => {
-                            if (!currentUser) return; // View disabled when no account is logged in
-                            navigate(`${rolePrefix}/analysis/${a.id}`);
-                          }}
-                          className={
-                            currentUser
-                              ? 'hover:bg-porcelain/80 transition-colors cursor-pointer'
-                              : 'transition-colors hover:bg-porcelain/30 select-none'
-                          }
-                        >
-                          <td className="py-3 px-4 font-mono font-medium text-indigo-ink">{a.id}</td>
-                          <td className="py-3 px-4 font-medium">{a.patient.name}</td>
-                          <td className="py-3 px-4 text-lavender-mist">
-                            {a.patient.age}y • {a.patient.gender}
-                          </td>
-                          <td className="py-3 px-4 text-lavender-mist">
-                            <div className="truncate max-w-[180px] font-medium text-indigo-ink/90">
-                              {a.doctorName || 'Dr. Specialist'}
-                            </div>
-                            <div className="truncate max-w-[180px] text-[10px] text-graphite/70">
-                              {a.institution || a.patient.institution || 'Clinic'}
-                            </div>
-                          </td>
-                          <td className="py-3 px-4">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${a.status === 'completed'
-                                  ? 'bg-verified-green/10 text-verified-green'
-                                  : a.status === 'rejected'
-                                    ? 'bg-alert-rose/10 text-alert-rose'
-                                    : 'bg-amber-500/10 text-amber-800'
-                                }`}
-                            >
-                              {a.status === 'completed' && '✓ Approved'}
-                              {a.status === 'rejected' && '✕ Rejected'}
-                              {a.status !== 'completed' && a.status !== 'rejected' && '• Verify Landmarks'}
+                <>
+                  {/* Mobile Card List (< md) — shows Case ID, Status & Action cleanly without horizontal swiping */}
+                  <div className="md:hidden divide-y divide-fog/40">
+                    {scopedAnalyses.slice(0, 5).map((a) => (
+                      <div
+                        key={`mobile-${a.id}`}
+                        onClick={() => {
+                          if (!currentUser) return;
+                          navigate(`${rolePrefix}/analysis/${a.id}`);
+                        }}
+                        className={`p-4 space-y-2 ${
+                          currentUser ? 'active:bg-porcelain/80 cursor-pointer' : 'select-none'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-semibold text-xs text-indigo-ink whitespace-nowrap">
+                            {a.id}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${
+                              a.status === 'completed'
+                                ? 'bg-verified-green/10 text-verified-green'
+                                : a.status === 'rejected'
+                                  ? 'bg-alert-rose/10 text-alert-rose'
+                                  : 'bg-amber-500/10 text-amber-800'
+                            }`}
+                          >
+                            {a.status === 'completed' && '✓ Approved'}
+                            {a.status === 'rejected' && '✕ Rejected'}
+                            {a.status !== 'completed' && a.status !== 'rejected' && '• Verify Landmarks'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-indigo-ink truncate">
+                              {a.patient.name} <span className="text-xs font-normal text-lavender-mist">• {a.patient.age}y {a.patient.gender}</span>
+                            </p>
+                            <p className="text-[11px] text-graphite/70 truncate">
+                              {a.doctorName || 'Dr. Specialist'} • {a.institution || a.patient.institution || 'Clinic'}
+                            </p>
+                          </div>
+                          {currentUser ? (
+                            <span className="text-xs text-indigo-ink font-medium inline-flex items-center gap-0.5 shrink-0">
+                              Open <ChevronRight className="w-3.5 h-3.5" />
                             </span>
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            {currentUser ? (
-                              <span className="text-indigo-ink font-medium hover:underline inline-flex items-center gap-1">
-                                Open <ChevronRight className="w-3 h-3" />
-                              </span>
-                            ) : (
-                              <span
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-bone border border-fog/80 text-lavender-mist cursor-not-allowed select-none opacity-80"
-                                title="Sign in required to view patient cephalometric profile"
-                              >
-                                <Lock className="w-3 h-3 text-lavender-mist" />
-                                <span>View Disabled</span>
-                              </span>
-                            )}
-                          </td>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium bg-bone border border-fog/80 text-lavender-mist shrink-0">
+                              <Lock className="w-2.5 h-2.5" />
+                              <span>Locked</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table (>= md) */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full min-w-[640px] text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-fog/60 text-lavender-mist font-medium">
+                          <th className="py-3 px-4">Case ID</th>
+                          <th className="py-3 px-4">Patient</th>
+                          <th className="py-3 px-4">Age / Gender</th>
+                          <th className="py-3 px-4">Institute / Doctor</th>
+                          <th className="py-3 px-4">Status</th>
+                          <th className="py-3 px-4 text-right">Action</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-fog/40 text-graphite">
+                        {scopedAnalyses.slice(0, 5).map((a) => (
+                          <tr
+                            key={a.id}
+                            onClick={() => {
+                              if (!currentUser) return; // View disabled when no account is logged in
+                              navigate(`${rolePrefix}/analysis/${a.id}`);
+                            }}
+                            className={
+                              currentUser
+                                ? 'hover:bg-porcelain/80 transition-colors cursor-pointer'
+                                : 'transition-colors hover:bg-porcelain/30 select-none'
+                            }
+                          >
+                            <td className="py-3 px-4 font-mono font-medium text-indigo-ink whitespace-nowrap">{a.id}</td>
+                            <td className="py-3 px-4 font-medium">{a.patient.name}</td>
+                            <td className="py-3 px-4 text-lavender-mist whitespace-nowrap">
+                              {a.patient.age}y • {a.patient.gender}
+                            </td>
+                            <td className="py-3 px-4 text-lavender-mist">
+                              <div className="truncate max-w-[180px] font-medium text-indigo-ink/90">
+                                {a.doctorName || 'Dr. Specialist'}
+                              </div>
+                              <div className="truncate max-w-[180px] text-[10px] text-graphite/70">
+                                {a.institution || a.patient.institution || 'Clinic'}
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${a.status === 'completed'
+                                    ? 'bg-verified-green/10 text-verified-green'
+                                    : a.status === 'rejected'
+                                      ? 'bg-alert-rose/10 text-alert-rose'
+                                      : 'bg-amber-500/10 text-amber-800'
+                                  }`}
+                              >
+                                {a.status === 'completed' && '✓ Approved'}
+                                {a.status === 'rejected' && '✕ Rejected'}
+                                {a.status !== 'completed' && a.status !== 'rejected' && '• Verify Landmarks'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              {currentUser ? (
+                                <span className="text-indigo-ink font-medium hover:underline inline-flex items-center gap-1">
+                                  Open <ChevronRight className="w-3 h-3" />
+                                </span>
+                              ) : (
+                                <span
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-bone border border-fog/80 text-lavender-mist cursor-not-allowed select-none opacity-80"
+                                  title="Sign in required to view patient cephalometric profile"
+                                >
+                                  <Lock className="w-3 h-3 text-lavender-mist" />
+                                  <span>View Disabled</span>
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
 
                   {/* Informational bar for unauthenticated visitors */}
                   {!currentUser && (
                     <div className="py-2.5 px-4 bg-bone/70 border-t border-fog/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-lavender-mist">
-                      <div className="flex items-center gap-1.5 text-graphite/80 text-[11px]">
-                        <Lock className="w-3.5 h-3.5 text-lavender-mist flex-shrink-0" />
+                      <div className="flex items-center gap-1.5 text-graphite/80 text-[11px] text-center sm:text-left">
+                        <Lock className="w-3.5 h-3.5 text-lavender-mist flex-shrink-0 hidden sm:inline" />
                         <span>Detailed analysis inspection is restricted to licensed clinical practitioners. Sign in to open case files.</span>
                       </div>
                       <button
@@ -403,7 +462,7 @@ export const Dashboard: React.FC = () => {
                       </button>
                     </div>
                   )}
-                </div>
+                </>
               )}
             </div>
           </section>

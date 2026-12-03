@@ -283,18 +283,18 @@ export const MedicallyBackedCarousel: React.FC = () => {
         {/* 60-120fps Transform Track */}
         <div
           ref={trackRef}
-          className="flex gap-6 will-change-transform"
+          className="flex gap-4 sm:gap-6 will-change-transform"
           style={{ width: 'max-content' }}
         >
           {/* Set 1: Measured primary set */}
-          <div ref={set1Ref} className="flex gap-6 shrink-0">
+          <div ref={set1Ref} className="flex gap-4 sm:gap-6 shrink-0">
             {singleSet.map((doc, idx) => {
               const isBaseline = doc.isBaseline;
               return (
                 <div
                   key={`set1-${doc.id}-${idx}`}
                   onClick={() => setSelectedDoctor(doc)}
-                  className="w-[280px] sm:w-[320px] bg-bone rounded-card p-6 flex flex-col items-center text-center space-y-3.5 border border-transparent hover:border-fog/80 hover:shadow-lovi transition-all duration-300 cursor-pointer group"
+                  className="w-[250px] sm:w-[320px] bg-bone rounded-card p-4 sm:p-6 flex flex-col items-center text-center space-y-3.5 border border-transparent hover:border-fog/80 hover:shadow-lovi transition-all duration-300 cursor-pointer group"
                 >
                   {/* Portrait Photo / Monogram Placeholder (Aspect ratio 3:4, 8px radius) */}
                   <div className="w-24 h-32 rounded-lg bg-indigo-ink/5 border border-fog/60 flex flex-col items-center justify-center relative overflow-hidden group-hover:scale-105 transition-transform duration-300">
@@ -350,14 +350,14 @@ export const MedicallyBackedCarousel: React.FC = () => {
           </div>
 
           {/* Set 2: Identical twin set for seamless infinite right-to-left wrap */}
-          <div className="flex gap-6 shrink-0" aria-hidden="true">
+          <div className="flex gap-4 sm:gap-6 shrink-0" aria-hidden="true">
             {singleSet.map((doc, idx) => {
               const isBaseline = doc.isBaseline;
               return (
                 <div
                   key={`set2-${doc.id}-${idx}`}
                   onClick={() => setSelectedDoctor(doc)}
-                  className="w-[280px] sm:w-[320px] bg-bone rounded-card p-6 flex flex-col items-center text-center space-y-3.5 border border-transparent hover:border-fog/80 hover:shadow-lovi transition-all duration-300 cursor-pointer group"
+                  className="w-[250px] sm:w-[320px] bg-bone rounded-card p-4 sm:p-6 flex flex-col items-center text-center space-y-3.5 border border-transparent hover:border-fog/80 hover:shadow-lovi transition-all duration-300 cursor-pointer group"
                 >
                   {/* Portrait Photo / Monogram Placeholder */}
                   <div className="w-24 h-32 rounded-lg bg-indigo-ink/5 border border-fog/60 flex flex-col items-center justify-center relative overflow-hidden group-hover:scale-105 transition-transform duration-300">

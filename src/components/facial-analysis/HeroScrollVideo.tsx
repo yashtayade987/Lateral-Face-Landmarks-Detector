@@ -191,19 +191,20 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[115svh] sm:h-[170vh] select-none"
+      className="relative w-full h-[110svh] sm:h-[170vh] select-none"
     >
       {/* Sticky presentation stage positioned comfortably below the navigation header */}
-      <div className="sticky top-[56px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-1 sm:pt-4">
-        {/* Video Canvas Frame - Centered aspect-preserved hero stage on phones, full width on tablet/desktop */}
+      <div className="sticky top-[56px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-0 sm:pt-4">
+        {/* Video Canvas Frame - Crops cleanly to center portrait+phone ([30%, 73%]) on phones so side labels never clip at screen edges */}
         <div className="relative w-full flex items-center justify-center overflow-hidden">
           <canvas
             ref={canvasRef}
             width={1920}
             height={960}
-            className="h-[46svh] w-auto max-w-none shrink-0 sm:w-full sm:h-auto sm:max-w-full block select-none bg-white"
+            className="w-[235vw] h-auto max-w-none shrink-0 -translate-x-[1.5%] sm:translate-x-0 sm:w-full sm:h-auto sm:max-w-full block select-none bg-white"
             style={{ aspectRatio: '1920 / 960' }}
           />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white via-white/70 to-transparent sm:hidden" />
 
           {/* Fallback All-Intra video element (kept in DOM with zero opacity so decoder stays active) */}
           <video

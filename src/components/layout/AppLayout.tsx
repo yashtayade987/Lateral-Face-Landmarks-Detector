@@ -34,10 +34,10 @@ export const AppLayout: React.FC = () => {
 
       {/* Subtle Clinical Minimal Footer */}
       <footer className="w-full border-t border-fog/60 bg-paper-white/50 py-6 sm:py-8 px-4 sm:px-6 mt-10 sm:mt-16 text-center text-xs text-lavender-mist">
-        <div className={`${isAnalysisPage ? 'max-w-[1560px]' : 'max-w-[1200px]'} mx-auto flex flex-col sm:flex-row items-center justify-between gap-4`}>
-          <div className="flex items-center gap-2">
-            <span className="font-display font-semibold text-indigo-ink text-sm">Lóvi CephaMetrics™</span>
-            <span>—</span>
+        <div className={`${isAnalysisPage ? 'max-w-[1560px]' : 'max-w-[1200px]'} mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4`}>
+          <div className="flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2">
+            <span className="font-display font-semibold text-indigo-ink text-sm whitespace-nowrap">Lóvi CephaMetrics™</span>
+            <span className="hidden sm:inline">—</span>
             <span>Prescription-Grade Facial Profile & AI Photogrammetry</span>
           </div>
           <p className="text-[11px] text-graphite/70">
