@@ -37,6 +37,13 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mobileCameraInputRef = useRef<HTMLInputElement>(null);
+
+  const isMobileDevice =
+    typeof window !== 'undefined' &&
+    typeof navigator !== 'undefined' &&
+    (/Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && window.innerWidth < 1024));
 
   const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
   const MAX_SIZE_MB = 15;
@@ -44,8 +51,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   const processFile = useCallback((file: File) => {
     setErrorMessage(null);
 
-    // Validate type
-    if (!ACCEPTED_TYPES.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|webp|svg)$/i)) {
+    // Validate type (allow any standard image MIME captured by mobile device cameras)
+    const isValidImageMime =
+      ACCEPTED_TYPES.includes(file.type) || file.type.startsWith('image/');
+    if (!isValidImageMime && !file.name.match(/\.(jpg|jpeg|png|webp|svg|heic|heif)$/i)) {
       setErrorMessage('Unsupported file format. Please upload a lateral facial profile in JPG, PNG, or WebP format.');
       return;
     }
@@ -112,6 +121,16 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     if (e.target.files && e.target.files[0]) {
       processFile(e.target.files[0]);
     }
+    e.target.value = '';
+  };
+
+  const handleOpenCamera = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (isMobileDevice && mobileCameraInputRef.current) {
+      mobileCameraInputRef.current.click();
+      return;
+    }
+    setIsCameraOpen(true);
   };
 
   return (
@@ -120,6 +139,14 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         ref={fileInputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/svg+xml"
+        onChange={handleFileSelect}
+        className="hidden"
+      />
+      <input
+        ref={mobileCameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
         onChange={handleFileSelect}
         className="hidden"
       />
@@ -181,10 +208,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsCameraOpen(true);
-                  }}
+                  onClick={handleOpenCamera}
                 >
                   <Camera className="w-3.5 h-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
                   Capture with Camera
@@ -245,7 +269,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setIsCameraOpen(true)}
+                    onClick={handleOpenCamera}
                     title="Capture new photograph with camera"
                   >
                     <Camera className="w-3.5 h-3.5 mr-1" />
