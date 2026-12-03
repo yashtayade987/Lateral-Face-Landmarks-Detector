@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Camera, RefreshCw, Check, X, FlipHorizontal, AlertCircle, Smartphone } from 'lucide-react';
+import { Camera, RefreshCw, Check, X, AlertCircle, Smartphone } from 'lucide-react';
 import { Button } from '../common/Button';
 import { UploadedImageData } from './ImageUploader';
 
@@ -26,7 +26,6 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
   const [capturedPreview, setCapturedPreview] = useState<string | null>(null);
   const [capturedBlob, setCapturedBlob] = useState<Blob | null>(null);
   const [capturedFilename, setCapturedFilename] = useState<string | null>(null);
-  const [facingRight, setFacingRight] = useState<boolean>(true);
   const [cameraFacingMode, setCameraFacingMode] = useState<'environment' | 'user'>('environment');
   const [isInitializing, setIsInitializing] = useState<boolean>(false);
 
@@ -333,78 +332,6 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   className="w-full h-full object-contain"
                 />
               )}
-
-              {/* Alignment Silhouette Overlay (only during live preview) */}
-              {!capturedPreview && !isInitializing && (
-                <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                  <svg
-                    viewBox="0 0 640 480"
-                    preserveAspectRatio="xMidYMid meet"
-                    className="w-full h-full opacity-60"
-                    style={{
-                      transform: facingRight ? 'scaleX(1)' : 'scaleX(-1)',
-                    }}
-                  >
-                    {/* Natural Head Position (NHP) Horizontal True Level Line */}
-                    <line
-                      x1="40"
-                      y1="240"
-                      x2="600"
-                      y2="240"
-                      stroke="#38bdf8"
-                      strokeWidth="1.2"
-                      strokeDasharray="6 4"
-                      opacity="0.7"
-                    />
-                    {/* Vertical reference plumb line */}
-                    <line
-                      x1="320"
-                      y1="40"
-                      x2="320"
-                      y2="440"
-                      stroke="#38bdf8"
-                      strokeWidth="1.2"
-                      strokeDasharray="6 4"
-                      opacity="0.5"
-                    />
-
-                    {/* Pediatric Sagittal Profile Silhouette Guide */}
-                    <path
-                      d="M 280,70 Q 320,60 360,80 Q 395,100 400,140 Q 403,165 390,195 Q 380,210 395,230 Q 405,245 420,250 Q 405,260 395,270 Q 390,285 410,295 Q 395,305 385,320 Q 390,345 375,365 Q 355,385 320,385 Q 290,380 270,360 L 260,420"
-                      fill="none"
-                      stroke="#06b6d4"
-                      strokeWidth="2.5"
-                      strokeDasharray="4 3"
-                    />
-
-                    {/* Landmark Guide Markers */}
-                    <circle cx="395" cy="195" r="4" fill="#38bdf8" />
-                    <text x="405" y="198" fill="#38bdf8" fontSize="11" fontFamily="sans-serif">
-                      Glabella (GLA)
-                    </text>
-
-                    <circle cx="380" cy="210" r="4" fill="#38bdf8" />
-                    <text x="325" y="213" fill="#38bdf8" fontSize="11" fontFamily="sans-serif">
-                      Nasion (N)
-                    </text>
-
-                    <circle cx="395" cy="270" r="4" fill="#38bdf8" />
-                    <text x="320" y="273" fill="#38bdf8" fontSize="11" fontFamily="sans-serif">
-                      Subnasale (SN)
-                    </text>
-
-                    <circle cx="385" cy="320" r="4" fill="#38bdf8" />
-                    <text x="400" y="323" fill="#38bdf8" fontSize="11" fontFamily="sans-serif">
-                      Pogonion (POG)
-                    </text>
-                  </svg>
-
-                  {/* Positioning instructions pill */}
-                  <div className="hidden sm:block absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-[11px] font-medium text-slate-300 backdrop-blur-md whitespace-nowrap">
-                    Align patient's profile with the guide outline • Natural Head Position (NHP)
-                  </div>
-                </div>
-              )}
             </>
           )}
         </div>
@@ -413,28 +340,17 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 bg-slate-900 border-t border-slate-800">
           <div className="flex flex-wrap items-center gap-2">
             {!capturedPreview && !cameraError && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setFacingRight((prev) => !prev)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
-                  title="Switch alignment orientation"
-                >
-                  <FlipHorizontal className="w-3.5 h-3.5" />
-                  <span>Facing {facingRight ? 'Right' : 'Left'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCameraFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
-                  }
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
-                  title="Switch between rear and front camera"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>{cameraFacingMode === 'environment' ? 'Rear Cam' : 'Front Cam'}</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() =>
+                  setCameraFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
+                }
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors"
+                title="Switch between rear and front camera"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>{cameraFacingMode === 'environment' ? 'Rear Cam' : 'Front Cam'}</span>
+              </button>
             )}
             {!capturedPreview && (
               <button
