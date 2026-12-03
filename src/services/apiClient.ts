@@ -10,8 +10,21 @@ export interface ApiConfig {
   apiVersion: string;
 }
 
+function resolveApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '/api';
+  const isLocalTarget = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/api)?$/i.test(raw);
+  if (isLocalTarget && typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      return '/api';
+    }
+  }
+  return raw;
+}
+
 export const API_CONFIG: ApiConfig = {
-  baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
+  baseUrl: resolveApiBaseUrl(),
   timeout: 30000,
   useMock: import.meta.env.VITE_USE_MOCK !== 'false', // Default to true for frontend prototype
   apiVersion: 'v1',

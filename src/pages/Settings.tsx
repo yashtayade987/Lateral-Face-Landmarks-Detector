@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useThemeStore } from '../store/useThemeStore';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
-import { aiService } from '../services/aiService';
+import { aiService, resolveApiBase } from '../services/aiService';
 import {
   Settings as SettingsIcon,
   Moon,
@@ -22,9 +22,7 @@ import {
 export const Settings: React.FC = () => {
   const { theme, setTheme } = useThemeStore();
 
-  const [apiUrl, setApiUrl] = useState(
-    (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '') || '/api'
-  );
+  const [apiUrl, setApiUrl] = useState(resolveApiBase() || '/api');
   const [modelVersion, setModelVersion] = useState('Roboflow Serverless Workflow (YOLO26n-Pose)');
   const [confidenceThreshold, setConfidenceThreshold] = useState(40);
   const [activeDataset, setActiveDataset] = useState('kerala_2019');

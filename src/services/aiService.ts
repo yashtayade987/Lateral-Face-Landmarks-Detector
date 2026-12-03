@@ -4,7 +4,21 @@
  * as well as local Vite dev proxy -> FastAPI backend.
  */
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export function resolveApiBase(): string {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+  // Guard against localhost/127.0.0.1 env values baked into production/LAN builds
+  const isLocalTarget = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(raw);
+  if (isLocalTarget && typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      return '';
+    }
+  }
+  return raw;
+}
+
+const API_BASE = resolveApiBase();
 const AI_API_BASE = `${API_BASE}/api/ai`;
 const ANALYSIS_API_BASE = `${API_BASE}/api/analysis`;
 
@@ -148,7 +162,13 @@ export const aiService = {
   async checkHealth(): Promise<boolean> {
     try {
       const res = await fetch(`${AI_API_BASE}/health`, { method: 'GET' });
-      return res.ok;
+      if (res.ok) return true;
+    } catch {
+      // Retry once in case of serverless cold start or transient mobile wakeup
+    }
+    try {
+      const retryRes = await fetch(`${AI_API_BASE}/health`, { method: 'GET' });
+      return retryRes.ok;
     } catch {
       return false;
     }
