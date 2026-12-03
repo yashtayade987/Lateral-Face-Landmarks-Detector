@@ -78,22 +78,74 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     }, 80);
 
     const reader = new FileReader();
+    reader.onerror = () => {
+      clearInterval(interval);
+      setUploadProgress(null);
+      setErrorMessage('Could not read the selected photograph. Please try capturing or picking again.');
+    };
     reader.onload = (e) => {
       const url = e.target?.result as string;
       const img = new Image();
-      img.onload = () => {
+      img.onerror = () => {
         clearInterval(interval);
+        setUploadProgress(null);
+        setErrorMessage('Unsupported or unreadable image format. Please use JPG, PNG, or WebP.');
+      };
+      img.onload = async () => {
+        clearInterval(interval);
+        const natW = img.naturalWidth || 800;
+        const natH = img.naturalHeight || 1000;
+        const isStandardWebType = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+        const needsOptimization =
+          file.size > 750 * 1024 || Math.max(natW, natH) > 1600 || !isStandardWebType;
+
+        let finalFile: File = file;
+        let finalUrl: string = url;
+        let finalW = natW;
+        let finalH = natH;
+        let finalSizeKb = Math.max(1, Math.round(file.size / 1024));
+        let finalName = file.name || `profile_${Date.now()}.jpg`;
+
+        if (needsOptimization) {
+          try {
+            const scale = Math.min(1, 1600 / Math.max(natW, natH));
+            const targetW = Math.max(1, Math.round(natW * scale));
+            const targetH = Math.max(1, Math.round(natH * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, targetW, targetH);
+              const compressedBlob = await new Promise<Blob | null>((resolve) =>
+                canvas.toBlob((out) => resolve(out), 'image/jpeg', 0.88)
+              );
+              if (compressedBlob) {
+                const jpgName = finalName.replace(/\.[^.]+$/, '') + '.jpg';
+                finalFile = new File([compressedBlob], jpgName, { type: 'image/jpeg' });
+                finalName = jpgName;
+                finalUrl = canvas.toDataURL('image/jpeg', 0.88);
+                finalW = targetW;
+                finalH = targetH;
+                finalSizeKb = Math.max(1, Math.round(compressedBlob.size / 1024));
+              }
+            }
+          } catch {
+            // Keep original decoded image if canvas re-encoding is unavailable
+          }
+        }
+
         setUploadProgress(100);
         setTimeout(() => {
           setUploadProgress(null);
           onImageChange({
-            file,
-            previewUrl: url,
-            name: file.name,
-            sizeKb: Math.round(file.size / 1024),
-            dimensions: { width: img.naturalWidth || 800, height: img.naturalHeight || 1000 },
+            file: finalFile,
+            previewUrl: finalUrl,
+            name: finalName,
+            sizeKb: finalSizeKb,
+            dimensions: { width: finalW, height: finalH },
           });
-        }, 200);
+        }, 150);
       };
       img.src = url;
     };

@@ -184,17 +184,13 @@ export const analysisService = {
 
     // Attempt real AI inference via Vercel / FastAPI Roboflow endpoint
     try {
-      let imageBlob: Blob | null = null;
-      if (analysisDraft.file) {
-        imageBlob = analysisDraft.file;
-      } else if (analysisDraft.imageUrl.startsWith('data:')) {
-        const resp = await fetch(analysisDraft.imageUrl);
-        imageBlob = await resp.blob();
-      }
+      const imageSource: File | Blob | string | null =
+        analysisDraft.file ||
+        (analysisDraft.imageUrl?.startsWith('data:') ? analysisDraft.imageUrl : null);
 
-      if (imageBlob) {
+      if (imageSource) {
         const aiRes = await aiService.validateAndDetect(
-          imageBlob,
+          imageSource,
           analysisDraft.fileName,
           patient.id,
           true // Always force fresh AI vision analysis on upload

@@ -190,31 +190,74 @@ export const aiService = {
     patientId: string = 'ANON',
     forceReanalyze: boolean = false
   ): Promise<AnalysisApiResponse> {
-    const formData = new FormData();
-    formData.append('patient_id', patientId);
-    if (forceReanalyze) {
-      formData.append('force_reanalyze', 'true');
-    }
+    const buildFormData = (mode: 'file' | 'base64', payloadData: Blob | string): FormData => {
+      const fd = new FormData();
+      fd.append('patient_id', patientId);
+      if (forceReanalyze) {
+        fd.append('force_reanalyze', 'true');
+      }
+      if (mode === 'base64' || typeof payloadData === 'string') {
+        fd.append('image_base64', String(payloadData));
+        fd.append('filename', filename);
+      } else {
+        fd.append('file', payloadData, filename);
+      }
+      return fd;
+    };
 
-    if (typeof imageSource === 'string') {
-      formData.append('image_base64', imageSource);
-      formData.append('filename', filename);
-    } else {
-      let uploadBlob: Blob = imageSource;
-      if (uploadBlob.size > 3 * 1024 * 1024) {
+    let uploadBlob: Blob | null = null;
+    if (typeof imageSource !== 'string') {
+      uploadBlob = imageSource;
+      const isSupportedMime = ['image/jpeg', 'image/png', 'image/webp'].includes(uploadBlob.type);
+      if (uploadBlob.size > 700 * 1024 || !isSupportedMime) {
         try {
-          uploadBlob = await downscaleImageBlob(uploadBlob, 1800, 0.9);
+          uploadBlob = await downscaleImageBlob(uploadBlob, 1400, 0.86);
         } catch {
           // Fall back to original blob if browser canvas conversion fails
         }
       }
-      formData.append('file', uploadBlob, filename);
+      // Clone into a fresh in-memory Blob so iOS Safari never holds a stale OS photo/camera file handle
+      try {
+        const buf = await uploadBlob.arrayBuffer();
+        uploadBlob = new Blob([buf], { type: uploadBlob.type || 'image/jpeg' });
+      } catch {
+        // Keep uploadBlob as-is if arrayBuffer read is not needed
+      }
     }
 
-    const res = await fetch(`${ANALYSIS_API_BASE}/validate-and-detect`, {
-      method: 'POST',
-      body: formData,
-    });
+    let res: Response;
+    try {
+      const formData =
+        typeof imageSource === 'string'
+          ? buildFormData('base64', imageSource)
+          : buildFormData('file', uploadBlob!);
+      res = await fetch(`${ANALYSIS_API_BASE}/validate-and-detect`, {
+        method: 'POST',
+        body: formData,
+      });
+    } catch (firstErr: any) {
+      // Retry once via plain base64 FormData (avoids iOS WebKit multipart Blob streaming issues & cold starts)
+      try {
+        await new Promise((r) => setTimeout(r, 350));
+        const b64Payload =
+          typeof imageSource === 'string'
+            ? imageSource
+            : await blobToDataUrl(uploadBlob!);
+        const retryForm = buildFormData('base64', b64Payload);
+        res = await fetch(`${ANALYSIS_API_BASE}/validate-and-detect`, {
+          method: 'POST',
+          body: retryForm,
+        });
+      } catch (retryErr: any) {
+        const msg = String(retryErr?.message || firstErr?.message || '');
+        if (msg.includes('Load failed') || msg.includes('Failed to fetch')) {
+          throw new Error(
+            'Could not upload photograph to the AI server (connection reset or image too large). Please check your connection and try again.'
+          );
+        }
+        throw retryErr;
+      }
+    }
 
     if (!res.ok) {
       const errText = await res.text();
@@ -475,4 +518,13 @@ async function downscaleImageBlob(blob: Blob, maxEdge: number, quality: number):
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to encode photograph'));
+    reader.readAsDataURL(blob);
+  });
 }
