@@ -1439,7 +1439,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
             t2b = { x: bx + r2 * nbx, y: by + r2 * nby };
           }
 
-          const loupeScale = screenScale * 3.2;
+          const loupeScale = screenScale * 2.24;
 
           return (
             <svg
