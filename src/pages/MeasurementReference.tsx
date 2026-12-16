@@ -45,10 +45,10 @@ export const MeasurementReference: React.FC = () => {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+        <div className="w-full sm:w-auto flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
           <button
             onClick={() => setActiveTab('measurements')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg transition-all text-center ${
               activeTab === 'measurements'
                 ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -95,7 +95,7 @@ export const MeasurementReference: React.FC = () => {
               />
             </div>
 
-            <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[320px] lg:max-h-[640px] overflow-y-auto pr-1">
               {filteredMeasurements.map((m) => {
                 const isSelected = selectedMeasurement.id === m.id;
                 return (
@@ -179,7 +179,7 @@ export const MeasurementReference: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Calculation Formula</span>
-                  <p className="text-xs font-mono font-bold text-sky-700 dark:text-sky-300">
+                  <p className="text-xs font-mono font-bold text-sky-700 dark:text-sky-300 break-words">
                     {selectedMeasurement.calculationFormula}
                   </p>
                 </div>
@@ -287,7 +287,7 @@ export const MeasurementReference: React.FC = () => {
       {/* Tab 3: Research Paper Information */}
       {activeTab === 'paper' && (
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+          <div className="p-4 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4">
             <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
               <span className="text-xs uppercase font-mono font-bold text-sky-600">
                 Primary Scientific Source

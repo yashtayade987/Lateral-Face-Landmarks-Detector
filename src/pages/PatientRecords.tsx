@@ -146,7 +146,7 @@ export const PatientRecords: React.FC = () => {
 
       {/* Filter and Search Controls */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative flex-1 w-full sm:max-w-sm">
           <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-lavender-mist" />
           <input
             type="text"
@@ -157,11 +157,11 @@ export const PatientRecords: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={genderFilter}
             onChange={(e) => setGenderFilter(e.target.value as any)}
-            className="h-9 px-3.5 rounded-pill border border-fog/60 bg-paper-white text-xs text-indigo-ink shadow-sm focus:outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-pill border border-fog/60 bg-paper-white text-xs text-indigo-ink shadow-sm focus:outline-none cursor-pointer"
           >
             <option value="All">All Genders</option>
             <option value="Female">Female</option>
@@ -178,9 +178,68 @@ export const PatientRecords: React.FC = () => {
         </div>
       </div>
 
-      {/* Patients Table */}
+      {/* Patients List (Mobile Cards + Desktop Table) */}
       <div className="bg-paper-white rounded-card border border-fog/40 overflow-hidden shadow-lovi">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-fog/40">
+          {loading ? (
+            <div className="py-12 text-center text-xs text-lavender-mist">
+              <div className="w-6 h-6 border-2 border-indigo-ink border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+              Loading patient records...
+            </div>
+          ) : filteredPatients.length === 0 ? (
+            <div className="py-12 text-center text-xs text-lavender-mist px-4">
+              No pediatric patient records found.
+            </div>
+          ) : (
+            filteredPatients.map((p) => {
+              const ptAnalyses = getPatientAnalyses(p.id);
+              return (
+                <div
+                  key={`mobile-${p.id}`}
+                  onClick={() => setSelectedPatient(p)}
+                  className="p-4 space-y-2 active:bg-porcelain/70 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-semibold text-xs text-indigo-ink">{p.id}</span>
+                    <span className="px-2 py-0.5 rounded-tag bg-bone text-indigo-ink font-mono text-[11px] border border-fog/50 font-medium">
+                      {ptAnalyses.length} recorded
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-indigo-ink truncate">
+                        {p.name || 'Anonymous Subject'}
+                      </p>
+                      <p className="text-[11px] text-lavender-mist">
+                        {p.age} yrs ({p.ageMonths || Math.round(p.age * 12)} mo) • {p.gender} • {p.dentitionStage || 'Primary'}
+                      </p>
+                      <p className="text-[11px] text-graphite/70 truncate">
+                        {p.doctorName || 'Treating Doctor'} • {p.institution || 'Institutional Unit'}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedPatient(p);
+                      }}
+                      className="h-7 text-xs px-3 shrink-0"
+                    >
+                      <Eye className="w-3.5 h-3.5 mr-1" />
+                      View
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[780px] text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-fog/40 bg-porcelain text-lavender-mist font-medium uppercase tracking-wider text-[11px]">
@@ -279,7 +338,7 @@ export const PatientRecords: React.FC = () => {
           maxWidth="2xl"
         >
           <div className="space-y-4 text-xs text-graphite">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-porcelain border border-fog/40">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-porcelain border border-fog/40">
               <div>
                 <span className="text-lavender-mist block text-[10.5px]">Subject Name</span>
                 <strong className="text-indigo-ink font-medium">{selectedPatient.name || 'Anonymous'}</strong>

@@ -131,7 +131,7 @@ export const AnalysisHistory: React.FC = () => {
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative flex-1 w-full sm:max-w-sm">
           <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-lavender-mist" />
           <input
             type="text"
@@ -142,12 +142,12 @@ export const AnalysisHistory: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Status Filter */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="h-9 px-3.5 rounded-pill border border-fog/60 bg-paper-white text-xs text-indigo-ink shadow-sm focus:outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-pill border border-fog/60 bg-paper-white text-xs text-indigo-ink shadow-sm focus:outline-none cursor-pointer"
           >
             <option value="All">All Statuses</option>
             <option value="completed">Analyzed & Approved</option>
@@ -159,7 +159,7 @@ export const AnalysisHistory: React.FC = () => {
           <select
             value={ageFilter}
             onChange={(e) => setAgeFilter(e.target.value as any)}
-            className="h-9 px-3.5 rounded-pill border border-fog/60 bg-paper-white text-xs text-indigo-ink shadow-sm focus:outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-pill border border-fog/60 bg-paper-white text-xs text-indigo-ink shadow-sm focus:outline-none cursor-pointer"
           >
             <option value="All">All Ages</option>
             <option value="3-4">3 - 4 yrs</option>
@@ -178,9 +178,90 @@ export const AnalysisHistory: React.FC = () => {
         </div>
       </div>
 
-      {/* Analyses Table */}
+      {/* Analyses List (Mobile Cards + Desktop Table) */}
       <div className="bg-paper-white rounded-card border border-fog/40 overflow-hidden shadow-lovi">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-fog/40">
+          {loading ? (
+            <div className="py-12 text-center text-xs text-lavender-mist">
+              <div className="w-6 h-6 border-2 border-indigo-ink border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+              Loading analyses...
+            </div>
+          ) : filteredAnalyses.length === 0 ? (
+            <div className="py-12 text-center text-xs text-lavender-mist px-4">
+              No matching facial profile analyses found.
+            </div>
+          ) : (
+            filteredAnalyses.map((a) => (
+              <div
+                key={`mobile-${a.id}`}
+                onClick={() => navigate(`${rolePrefix}/analysis/${a.id}`)}
+                className="p-4 space-y-2.5 active:bg-porcelain/70 cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-xs text-indigo-ink">{a.id}</span>
+                  <Badge variant={a.status === 'completed' ? 'success' : 'warning'} size="sm">
+                    {a.status === 'completed'
+                      ? 'Approved'
+                      : a.status === 'awaiting_approval'
+                        ? 'Verify Landmarks'
+                        : a.status}
+                  </Badge>
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-indigo-ink truncate">
+                      {a.patient.name || a.patient.id}{' '}
+                      <span className="text-xs font-normal text-lavender-mist">
+                        • {a.patient.age} yrs, {a.patient.gender}
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-graphite/75 truncate">
+                      {a.doctorName || 'Dr. Specialist'} • {a.institution || a.patient.institution || 'Clinic'}
+                    </p>
+                    <p className="text-[10.5px] font-mono text-lavender-mist mt-0.5 truncate">
+                      {new Date(a.createdAt).toLocaleDateString()} •{' '}
+                      {a.status === 'completed' ? `${a.measurements?.length || 10}/10 calculated` : 'Pending review'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="text-[10.5px] font-mono text-lavender-mist truncate">
+                    {a.modelVersion}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`${rolePrefix}/analysis/${a.id}`);
+                      }}
+                      className="h-7 text-xs px-3"
+                    >
+                      <Eye className="w-3.5 h-3.5 mr-1" />
+                      Workspace
+                    </Button>
+                    {isDoctor && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleDelete(a.id, e)}
+                        className="p-1.5 rounded-full text-lavender-mist hover:text-alert-rose hover:bg-alert-rose/10 transition-colors cursor-pointer"
+                        title="Delete record"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[820px] text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-fog/40 bg-porcelain text-lavender-mist font-medium uppercase tracking-wider text-[11px]">

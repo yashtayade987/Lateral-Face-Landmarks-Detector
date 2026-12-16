@@ -109,9 +109,9 @@ export const Reports: React.FC = () => {
                     Exam: {a.patient.dateOfExamination || a.createdAt.split('T')[0]} • 10 Measurements
                   </p>
 
-                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[10.5px] text-slate-400 font-mono">
-                    <span>{a.modelVersion}</span>
-                    <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[10.5px] text-slate-400 font-mono">
+                    <span className="truncate min-w-0 flex-1">{a.modelVersion}</span>
+                    <span className="text-emerald-600 font-semibold flex items-center gap-1 shrink-0">
                       <ShieldCheck className="w-3 h-3" /> Consent OK
                     </span>
                   </div>

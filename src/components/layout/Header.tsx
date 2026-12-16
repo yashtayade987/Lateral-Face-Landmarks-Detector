@@ -139,8 +139,8 @@ export const Header: React.FC = () => {
         {/* =========================================================================
             GROUP 1 (LEFT): BRAND IDENTITY & CEPHAMETRICS BADGE (EXTREME LEFT)
            ========================================================================= */}
-        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0 z-10">
-          <Link to={rolePrefix || '/'} className="flex items-center gap-2 group">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-shrink z-10">
+          <Link to={rolePrefix || '/'} className="flex items-center gap-2 group shrink-0">
             <img
               src={loviLogo}
               alt="Lóvi Logo"
@@ -148,7 +148,7 @@ export const Header: React.FC = () => {
             />
           </Link>
 
-          <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider sm:tracking-widest px-2 sm:px-2.5 py-0.5 rounded-full bg-electric-violet/10 text-indigo-ink border border-electric-violet/25 select-none whitespace-nowrap shadow-3xs">
+          <span className="hidden min-[360px]:inline-flex text-[9px] sm:text-[10px] uppercase font-bold tracking-wider sm:tracking-widest px-2 sm:px-2.5 py-0.5 rounded-full bg-electric-violet/10 text-indigo-ink border border-electric-violet/25 select-none whitespace-nowrap shadow-3xs">
             CephaMetrics
           </span>
 
@@ -229,7 +229,7 @@ export const Header: React.FC = () => {
             {currentUser ? (
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 h-9 px-3 rounded-full bg-bone hover:bg-porcelain border border-fog/80 text-xs transition-all text-indigo-ink shadow-xs whitespace-nowrap cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 rounded-full bg-bone hover:bg-porcelain border border-fog/80 text-xs transition-all text-indigo-ink shadow-xs whitespace-nowrap cursor-pointer max-w-[175px] sm:max-w-none"
               >
                 <div className="w-5 h-5 rounded-full bg-indigo-ink text-paper-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">
                   {currentUser.name.replace(/^Dr\.\s*/, '').slice(0, 1)}
@@ -271,7 +271,7 @@ export const Header: React.FC = () => {
 
             {/* Dropdown Menu */}
             {userMenuOpen && currentUser && (
-              <div className="absolute right-0 mt-2 w-[calc(100vw-1.5rem)] max-w-xs sm:w-72 max-h-[80dvh] overflow-y-auto bg-paper-white rounded-card p-3 shadow-lovi border border-fog/60 z-50 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="fixed left-3 right-3 top-14 sm:left-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-72 max-h-[80dvh] overflow-y-auto bg-paper-white rounded-card p-3 shadow-lovi border border-fog/60 z-50 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
                 <div className="px-2 py-1.5 border-b border-fog/40">
                   <p className="text-xs font-semibold text-indigo-ink truncate">
                     {currentUser.name}

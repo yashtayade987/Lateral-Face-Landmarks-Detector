@@ -68,7 +68,7 @@ export const Settings: React.FC = () => {
       </div>
 
       {/* 1. Theme and Interface Appearance */}
-      <div className="p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4 text-xs">
+      <div className="p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4 text-xs">
         <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Sun className="w-4 h-4 text-sky-600" />
           Interface Theme & Display Preferences
@@ -112,7 +112,7 @@ export const Settings: React.FC = () => {
       </div>
 
       {/* 2. Reference Dataset Configuration */}
-      <div className="p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4 text-xs">
+      <div className="p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-4 text-xs">
         <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Database className="w-4 h-4 text-sky-600" />
           Active Normative Reference Dataset
@@ -127,16 +127,16 @@ export const Settings: React.FC = () => {
               ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/40'
               : 'border-slate-200 dark:border-slate-800'
           }`}>
-            <div className="flex items-start justify-between">
-              <div className="flex items-start gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5 min-w-0">
                 <input
                   type="radio"
                   name="dataset"
                   checked={activeDataset === 'kerala_2019'}
                   onChange={() => setActiveDataset('kerala_2019')}
-                  className="mt-0.5 text-sky-600"
+                  className="mt-0.5 text-sky-600 shrink-0"
                 />
-                <div>
+                <div className="min-w-0">
                   <strong className="text-xs text-slate-900 dark:text-slate-100 block">
                     Gautam, Sreedharan & Seetha (IJCPD 2019)
                   </strong>
@@ -145,7 +145,7 @@ export const Settings: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <Badge variant="primary" size="sm">Active Baseline</Badge>
+              <Badge variant="primary" size="sm" className="self-start shrink-0">Active Baseline</Badge>
             </div>
           </label>
 
@@ -154,16 +154,16 @@ export const Settings: React.FC = () => {
               ? 'border-sky-500 bg-sky-50/50 dark:bg-sky-950/40'
               : 'border-slate-200 dark:border-slate-800'
           }`}>
-            <div className="flex items-start justify-between">
-              <div className="flex items-start gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5 min-w-0">
                 <input
                   type="radio"
                   name="dataset"
                   checked={activeDataset === 'custom_dataset'}
                   onChange={() => setActiveDataset('custom_dataset')}
-                  className="mt-0.5 text-sky-600"
+                  className="mt-0.5 text-sky-600 shrink-0"
                 />
-                <div>
+                <div className="min-w-0">
                   <strong className="text-xs text-slate-900 dark:text-slate-100 block">
                     Custom Multi-Center Pediatric Cohort (Staging)
                   </strong>
@@ -172,7 +172,7 @@ export const Settings: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <Badge variant="outline" size="sm">Extensible</Badge>
+              <Badge variant="outline" size="sm" className="self-start shrink-0">Extensible</Badge>
             </div>
           </label>
         </div>
@@ -252,7 +252,7 @@ export const Settings: React.FC = () => {
           </Button>
 
           {pingResult && (
-            <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+            <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 break-words">
               {pingResult}
             </span>
           )}
@@ -260,7 +260,7 @@ export const Settings: React.FC = () => {
       </div>
 
       {/* 4. Privacy & Consent Safeguards */}
-      <div className="p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-3 text-xs">
+      <div className="p-4 sm:p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm space-y-3 text-xs">
         <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
           <Lock className="w-4 h-4 text-sky-600" />
           Pediatric Privacy & Ethical Safeguards

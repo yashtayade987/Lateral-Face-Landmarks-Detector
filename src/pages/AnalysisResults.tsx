@@ -345,8 +345,8 @@ export const AnalysisResults: React.FC = () => {
           </div>
         </div>
 
-        {/* Action Buttons: kept compact & strictly on 1 line */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        {/* Action Buttons: kept compact & wraps cleanly on mobile */}
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
           {isAwaitingApproval ? (
             <>
               <Button
@@ -503,7 +503,7 @@ export const AnalysisResults: React.FC = () => {
           {/* Level 1: Workflow Stage & Measurement Filter Bar (matched height & corners with ViewerToolbar) */}
           {isApproved ? (
             <div className="min-h-[48px] lg:min-h-[86px] px-3.5 py-2 rounded-xl bg-paper-white shadow-lovi border border-fog/40 text-xs flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   onClick={() => setMeasureFilter('all')}
                   className={cn(
@@ -563,12 +563,12 @@ export const AnalysisResults: React.FC = () => {
           )}
 
           {/* Level 2: Clinical Protocol Notice (min-h-[44px], matching Canvas Subheader) */}
-          <div className="min-h-[44px] px-3.5 py-2 rounded-xl bg-paper-white shadow-lovi border border-fog/40 text-xs text-indigo-ink flex items-center justify-between">
-            <div className="flex items-center gap-2 truncate">
+          <div className="min-h-[44px] px-3.5 py-2 rounded-xl bg-paper-white shadow-lovi border border-fog/40 text-xs text-indigo-ink flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
               {isApproved ? (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5 text-verified-green shrink-0" />
-                  <span className="font-display font-medium text-indigo-ink shrink-0">
+                  <span className="font-display font-medium text-indigo-ink truncate">
                     Verified by {analysis.approvedBy || 'Dr. Specialist'}
                   </span>
                   <span className="text-fog hidden sm:inline">•</span>
@@ -582,7 +582,7 @@ export const AnalysisResults: React.FC = () => {
                   <span className="font-display font-medium text-indigo-ink shrink-0">
                     Step 1 Mandatory:
                   </span>
-                  <span className="text-graphite/80">
+                  <span className="text-graphite/80 min-w-0">
                     Verify anatomical markers before entering camera distance
                   </span>
                 </>
@@ -651,16 +651,16 @@ export const AnalysisResults: React.FC = () => {
               </div>
 
               {/* Bottom: Technical Provenance Box */}
-              <div className="p-3.5 rounded-xl bg-bone/40 border border-fog/40 flex items-center justify-between text-xs text-left">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-graphite truncate">
+              <div className="p-3.5 rounded-xl bg-bone/40 border border-fog/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-left">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-graphite min-w-0">
                   <Cpu className="w-3.5 h-3.5 text-lilac-accent shrink-0" />
-                  <span>Model: <strong className="text-indigo-ink">{analysis.modelVersion}</strong></span>
+                  <span className="break-words">Model: <strong className="text-indigo-ink">{analysis.modelVersion}</strong></span>
                   <span className="text-fog hidden sm:inline">•</span>
                   <span>Proc: <strong className="text-indigo-ink">{analysis.processingTimeMs}ms</strong></span>
                   <span className="text-fog hidden sm:inline">•</span>
                   <span>Res: <strong className="text-indigo-ink">{analysis.imageDimensions.width}×{analysis.imageDimensions.height}px</strong></span>
                 </div>
-                <span className="font-mono font-medium text-verified-green text-xs px-2.5 py-0.5 rounded-tag bg-verified-green/10 border border-verified-green/20 shrink-0">
+                <span className="font-mono font-medium text-verified-green text-xs px-2.5 py-0.5 rounded-tag bg-verified-green/10 border border-verified-green/20 shrink-0 self-start sm:self-center">
                   10/10 Points
                 </span>
               </div>
@@ -685,20 +685,20 @@ export const AnalysisResults: React.FC = () => {
 
       {/* Below Section C: Comprehensive Technical Analysis Information Card (When Approved) */}
       {isApproved && (
-        <div className="p-6 rounded-card border border-fog/40 bg-paper-white shadow-lovi text-xs text-indigo-ink">
+        <div className="p-4 sm:p-6 rounded-card border border-fog/40 bg-paper-white shadow-lovi text-xs text-indigo-ink">
           <h4 className="font-display font-medium text-sm text-indigo-ink mb-4 flex items-center gap-2">
             <Cpu className="w-4 h-4 text-lilac-accent" />
             Technical Metadata & Model Provenance
           </h4>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-graphite">
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-graphite">
             <div>
               <span className="text-lavender-mist block text-[10.5px]">Analysis ID</span>
-              <strong className="text-indigo-ink font-semibold">{analysis.id}</strong>
+              <strong className="text-indigo-ink font-semibold break-words">{analysis.id}</strong>
             </div>
             <div>
               <span className="text-lavender-mist block text-[10.5px]">Model Version</span>
-              <strong className="text-indigo-ink font-semibold">{analysis.modelVersion}</strong>
+              <strong className="text-indigo-ink font-semibold break-words">{analysis.modelVersion}</strong>
             </div>
             <div>
               <span className="text-lavender-mist block text-[10.5px]">Processing Time</span>

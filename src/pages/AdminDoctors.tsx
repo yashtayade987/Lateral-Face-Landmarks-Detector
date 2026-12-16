@@ -219,8 +219,8 @@ export const AdminDoctors: React.FC = () => {
         </div>
 
         {/* Quick status pill */}
-        <div className="flex items-center gap-2 self-start sm:self-center">
-          <div className="px-3.5 py-1.5 rounded-full bg-paper-white border border-fog/60 shadow-xs text-xs font-sans">
+        <div className="flex items-center gap-2 self-start sm:self-center max-w-full">
+          <div className="px-3.5 py-1.5 rounded-full bg-paper-white border border-fog/60 shadow-xs text-xs font-sans max-w-full truncate">
             <span className="text-lavender-mist">Signed in as: </span>
             <strong className="text-indigo-ink font-medium">{currentUser?.name}</strong>{' '}
             <span className="text-[10px] text-electric-violet font-semibold">
@@ -305,7 +305,7 @@ export const AdminDoctors: React.FC = () => {
 
       {/* Search and Filters Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative flex-1 w-full sm:max-w-sm">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-lavender-mist" />
           <input
             type="text"
@@ -316,13 +316,13 @@ export const AdminDoctors: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           {/* Admin institution filter */}
           {isAdmin && (
             <select
               value={filterInstitution}
               onChange={(e) => setFilterInstitution(e.target.value)}
-              className="h-9 px-3 rounded-full bg-paper-white border border-fog/60 text-xs text-indigo-ink focus:outline-none shadow-3xs"
+              className="h-9 px-3 rounded-full bg-paper-white border border-fog/60 text-xs text-indigo-ink focus:outline-none shadow-3xs w-full sm:w-auto sm:max-w-[220px] truncate"
             >
               <option value="all">All Institutes</option>
               {uniqueInstitutions.map((inst) => (
@@ -338,7 +338,7 @@ export const AdminDoctors: React.FC = () => {
             <select
               value={filterRole}
               onChange={(e) => setFilterRole(e.target.value as any)}
-              className="h-9 px-3 rounded-full bg-paper-white border border-fog/60 text-xs text-indigo-ink focus:outline-none shadow-3xs"
+              className="h-9 px-3 rounded-full bg-paper-white border border-fog/60 text-xs text-indigo-ink focus:outline-none shadow-3xs w-full sm:w-auto max-w-full"
             >
               <option value="all">All Roles (Doctors & Admins)</option>
               <option value="doctor">Doctors Only</option>
@@ -348,7 +348,7 @@ export const AdminDoctors: React.FC = () => {
           )}
 
           {/* Status Pills: All -> Approved -> Pending -> Rejected */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
             {(['all', 'approved', 'pending', 'rejected'] as const).map((st) => (
               <button
                 key={st}
@@ -386,12 +386,12 @@ export const AdminDoctors: React.FC = () => {
                 className="bg-paper-white rounded-card p-5 sm:p-6 shadow-lovi flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all hover:border-indigo-ink/20"
               >
                 {/* Doctor Identity & Licensure Info */}
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-ink/5 border border-fog/60 flex items-center justify-center flex-shrink-0 text-indigo-ink font-display font-medium text-base">
+                <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-ink/5 border border-fog/60 flex items-center justify-center flex-shrink-0 text-indigo-ink font-display font-medium text-base">
                     {doc.name.replace(/^Dr\.\s*/, '').slice(0, 2).toUpperCase()}
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-display text-lg text-indigo-ink font-medium">
                         {doc.name}

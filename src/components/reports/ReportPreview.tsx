@@ -132,7 +132,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
         </div>
 
         {/* Patient & Examination Information Box */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
           <div>
             <span className="text-slate-400 block uppercase text-[10px] font-semibold">Patient ID</span>
             <strong className="font-mono text-sm text-slate-900">{analysis.patient.id}</strong>
@@ -150,14 +150,14 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
             <strong className="text-slate-900">{analysis.patient.molarRelationship || 'Flush Terminal Plane'}</strong>
           </div>
 
-          <div className="col-span-2">
+          <div className="col-span-1 min-[380px]:col-span-2">
             <span className="text-slate-400 block uppercase text-[10px] font-semibold">Parental Consent</span>
             <span className="text-emerald-700 font-semibold flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               Informed consent verified ({analysis.patient.guardianName || 'Guardian Verified'})
             </span>
           </div>
-          <div className="col-span-2">
+          <div className="col-span-1 min-[380px]:col-span-2">
             <span className="text-slate-400 block uppercase text-[10px] font-semibold">Examination Date</span>
             <span className="text-slate-700 font-mono">
               {analysis.patient.dateOfExamination || analysis.createdAt.split('T')[0]}
@@ -173,7 +173,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center space-y-2">
               <p className="text-[11px] font-semibold text-slate-600">Original Profile Photograph</p>
-              <div className="w-full h-64 rounded-lg bg-slate-900 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-48 sm:h-64 rounded-lg bg-slate-900 overflow-hidden flex items-center justify-center">
                 {analysis.imageUrl ? (
                   <img
                     src={analysis.imageUrl}
@@ -189,7 +189,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ analysis }) => {
 
             <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center space-y-2">
               <p className="text-[11px] font-semibold text-slate-600">Annotated Anatomical Landmark Overlay</p>
-              <div className="w-full h-64 rounded-lg bg-slate-900 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-48 sm:h-64 rounded-lg bg-slate-900 overflow-hidden flex items-center justify-center">
                 {analysis.imageUrl ? (
                   <img
                     src={analysis.imageUrl}

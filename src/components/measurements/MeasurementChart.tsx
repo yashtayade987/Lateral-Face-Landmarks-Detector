@@ -44,7 +44,7 @@ export const MeasurementChart: React.FC<MeasurementChartProps> = ({ measurements
   const textColor = isDark ? '#94a3b8' : '#64748b';
 
   return (
-    <div className="p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm">
+    <div className="p-3.5 sm:p-5 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-sm">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
         <div>
           <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">
@@ -78,7 +78,7 @@ export const MeasurementChart: React.FC<MeasurementChartProps> = ({ measurements
         </div>
       </div>
 
-      <div className="h-72 w-full">
+      <div className="h-64 sm:h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 25 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />

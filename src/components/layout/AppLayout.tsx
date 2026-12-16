@@ -13,7 +13,7 @@ export const AppLayout: React.FC = () => {
   const isAnalysisPage = location.pathname.includes('/analysis');
 
   return (
-    <div className={`min-h-screen w-full ${isHome ? 'bg-white' : 'bg-porcelain'} text-indigo-ink font-sans flex flex-col relative selection:bg-indigo-ink/10 selection:text-indigo-ink`}>
+    <div className={`min-h-screen w-full overflow-x-clip ${isHome ? 'bg-white' : 'bg-porcelain'} text-indigo-ink font-sans flex flex-col relative selection:bg-indigo-ink/10 selection:text-indigo-ink`}>
       {/* Sticky Top Navigation */}
       <Header />
 

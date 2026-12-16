@@ -445,7 +445,7 @@ export const Login: React.FC = () => {
               <div className="p-3.5 rounded-2xl bg-indigo-ink/5 border border-indigo-ink/15 text-xs text-indigo-ink flex items-start gap-3">
                 <Building2 className="w-4 h-4 text-indigo-ink flex-shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-xs">Hospital Admin Clearance (admin)</span>
                     <span className="px-1.5 py-0.2 rounded-full bg-indigo-ink/10 text-indigo-ink text-[9.5px] font-mono font-medium">
                       Full Clinical + Admin Authority
@@ -462,7 +462,7 @@ export const Login: React.FC = () => {
               <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 flex items-start gap-3">
                 <GraduationCap className="w-4 h-4 text-amber-800 flex-shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-xs">College Admin Clearance (admin)</span>
                     <span className="px-1.5 py-0.2 rounded-full bg-amber-800/10 text-amber-900 text-[9.5px] font-mono font-medium">
                       Academic Oversight Authority
@@ -479,7 +479,7 @@ export const Login: React.FC = () => {
               <div className="p-3.5 rounded-2xl bg-verified-green/10 border border-verified-green/20 text-xs text-verified-green flex items-start gap-3">
                 <Stethoscope className="w-4 h-4 text-verified-green flex-shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-xs text-indigo-ink">Practicing Doctor License (Clinical Workspace)</span>
                     <span className="px-1.5 py-0.2 rounded-full bg-verified-green/15 text-verified-green text-[9.5px] font-mono font-medium">
                       Scan Authority
@@ -812,7 +812,7 @@ export const Login: React.FC = () => {
 
         {/* Quick Demo One-Click Role Testing */}
         <div className="pt-4 border-t border-fog/50 space-y-3">
-          <div className="flex items-center justify-between text-xs text-lavender-mist">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-lavender-mist">
             <span className="font-medium text-indigo-ink/80">⚡ Quick Demo One-Click Logins:</span>
             <span className="text-[10px]">Test each role & routing</span>
           </div>
@@ -824,9 +824,9 @@ export const Login: React.FC = () => {
               onClick={() => handleQuickDemo('yashtayade987@gmail.com', 'yash1234')}
               className="p-3 rounded-xl bg-bone hover:bg-porcelain text-xs text-left border border-fog/60 transition-all group cursor-pointer"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-medium text-indigo-ink">Yash Tayade</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-electric-violet/15 text-indigo-ink text-[9px] font-bold">
+                <span className="px-1.5 py-0.2 rounded-full bg-electric-violet/15 text-indigo-ink text-[9px] font-bold shrink-0">
                   Admin (/admin)
                 </span>
               </div>
@@ -841,9 +841,9 @@ export const Login: React.FC = () => {
               onClick={() => handleQuickDemo('subadmin.kerala@cephametrix.ai')}
               className="p-3 rounded-xl bg-bone hover:bg-porcelain text-xs text-left border border-fog/60 transition-all group cursor-pointer"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-medium text-indigo-ink">Dr. K. Narayanan</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[9px] font-bold">
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[9px] font-bold shrink-0">
                   College Admin (admin)
                 </span>
               </div>
@@ -858,9 +858,9 @@ export const Login: React.FC = () => {
               onClick={() => handleQuickDemo('subadmin.aiims@cephametrix.ai')}
               className="p-3 rounded-xl bg-bone hover:bg-porcelain text-xs text-left border border-fog/60 transition-all group cursor-pointer"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-medium text-indigo-ink">Dr. Sunita Mehta</span>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-ink/10 text-indigo-ink text-[9px] font-medium">
+                <span className="px-2 py-0.5 rounded-full bg-indigo-ink/10 text-indigo-ink text-[9px] font-medium shrink-0">
                   Hospital Admin (admin)
                 </span>
               </div>
@@ -875,9 +875,9 @@ export const Login: React.FC = () => {
               onClick={() => handleQuickDemo('sheela.ortho@kerala.gov.in')}
               className="p-3 rounded-xl bg-bone hover:bg-porcelain text-xs text-left border border-fog/60 transition-all group cursor-pointer"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-medium text-indigo-ink">Dr. Sheela S.</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-verified-green/15 text-verified-green text-[9px] font-bold">
+                <span className="px-1.5 py-0.2 rounded-full bg-verified-green/15 text-verified-green text-[9px] font-bold shrink-0">
                   Doctor (/)
                 </span>
               </div>
@@ -892,9 +892,9 @@ export const Login: React.FC = () => {
               onClick={() => handleQuickDemo('rohit.verma@aiims.edu')}
               className="p-3 rounded-xl bg-bone hover:bg-porcelain text-xs text-left border border-fog/60 transition-all group cursor-pointer sm:col-span-2"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="font-medium text-indigo-ink">Dr. Rohit Verma (AIIMS)</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold">
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold shrink-0">
                   Doctor — Pending Verification
                 </span>
               </div>
