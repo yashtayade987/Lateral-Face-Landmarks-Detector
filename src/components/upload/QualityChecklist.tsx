@@ -52,19 +52,19 @@ export const QualityChecklist: React.FC<QualityChecklistProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-4 shadow-sm">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-3">
-        <div>
+    <div className="p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800 mb-3">
+        <div className="min-w-0">
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             Image Quality Verification Checklist
           </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Standard clinical photography criteria for facial soft-tissue analysis
           </p>
         </div>
         <span
           className={cn(
-            'px-2.5 py-0.5 rounded-full text-xs font-semibold border capitalize',
+            'self-start sm:self-center shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold border capitalize whitespace-nowrap',
             getStatusBadgeClass(overallStatus)
           )}
         >
@@ -91,12 +91,12 @@ export const QualityChecklist: React.FC<QualityChecklistProps> = ({
           >
             <div className="mt-0.5 flex-shrink-0">{getStatusIcon(item.status)}</div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 break-words">
                   {item.label}
                 </span>
                 {item.score !== undefined && item.status !== 'pending' && (
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] font-mono text-slate-400 shrink-0">
                     {item.score}%
                   </span>
                 )}

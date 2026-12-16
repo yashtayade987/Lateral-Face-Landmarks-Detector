@@ -198,20 +198,20 @@ export const NewAnalysis: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto animate-in fade-in duration-200">
+    <div className="space-y-5 sm:space-y-8 max-w-4xl mx-auto animate-in fade-in duration-200">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-fog/60 pb-5">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-fog/60 pb-4 sm:pb-5">
+        <div className="min-w-0">
           <h1 className="font-display text-2xl sm:text-3xl font-normal text-indigo-ink">
             New Facial Profile Analysis
           </h1>
-          <p className="text-sm text-lavender-mist mt-0.5">
+          <p className="text-xs sm:text-sm text-lavender-mist mt-1 leading-relaxed">
             Photogrammetric evaluation powered by Roboflow Computer Vision and IJCPD 2019 pediatric norms
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-verified-green/10 text-verified-green">
+        <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-verified-green/10 text-verified-green whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-verified-green animate-pulse" />
             Roboflow AI Ready
           </span>
@@ -245,12 +245,12 @@ export const NewAnalysis: React.FC = () => {
       </div>
 
       {/* Section A: Patient Information */}
-      <div className="bg-paper-white rounded-card shadow-lovi overflow-hidden">
+      <div className="bg-paper-white rounded-card shadow-lovi border border-fog/40 overflow-hidden">
         <PatientForm onChange={(vals) => setPatientData(vals)} />
       </div>
 
       {/* Section B: Photograph Upload */}
-      <div className="rounded-card bg-paper-white p-4 sm:p-6 shadow-lovi space-y-4">
+      <div className="rounded-card bg-paper-white p-4 sm:p-6 shadow-lovi border border-fog/40 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fog/40 pb-3">
           <div>
             <h3 className="font-display text-base font-medium text-indigo-ink">
@@ -271,7 +271,7 @@ export const NewAnalysis: React.FC = () => {
       </div>
 
       {/* Section C: Image Quality Checklist */}
-      <div className="bg-paper-white rounded-card shadow-lovi overflow-hidden">
+      <div className="bg-paper-white rounded-card shadow-lovi border border-fog/40 overflow-hidden">
         <QualityChecklist
           items={qualityItems}
           overallStatus={overallQuality}
@@ -281,12 +281,12 @@ export const NewAnalysis: React.FC = () => {
       </div>
 
       {/* Section D: Prominent Analysis Trigger Button */}
-      <div className="p-6 md:p-8 rounded-card bg-paper-white shadow-lovi flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="font-display text-lg font-medium text-indigo-ink">
+      <div className="p-4 sm:p-6 md:p-8 rounded-card bg-paper-white shadow-lovi border border-fog/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div className="space-y-1 min-w-0">
+          <h3 className="font-display text-base sm:text-lg font-medium text-indigo-ink">
             Execute Facial Profile Landmark Detection
           </h3>
-          <p className="text-xs text-lavender-mist">
+          <p className="text-xs text-lavender-mist leading-relaxed">
             Runs Roboflow AI vision detection. Step 1 will display the landmarks on the profile canvas for clinician verification before any angles are calculated.
           </p>
         </div>
@@ -295,7 +295,7 @@ export const NewAnalysis: React.FC = () => {
           type="button"
           disabled={!uploadedImage}
           onClick={handleStartAnalysis}
-          className="w-full sm:w-auto px-8 py-3.5 rounded-pill bg-indigo-ink hover:bg-indigo-ink/90 text-paper-white text-sm font-medium shadow-lovi transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full sm:w-auto shrink-0 px-6 sm:px-8 py-3.5 rounded-pill bg-indigo-ink hover:bg-indigo-ink/90 text-paper-white text-sm font-medium shadow-lovi transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
         >
           <Play className="w-4 h-4 fill-current" />
           <span>Detect Landmarks (Step 1)</span>

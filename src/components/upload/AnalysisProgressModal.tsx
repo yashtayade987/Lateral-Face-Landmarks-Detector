@@ -52,11 +52,11 @@ export const AnalysisProgressModal: React.FC<AnalysisProgressModalProps> = ({
 
         {/* Global Progress Bar */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <span className="font-mono text-sky-600 dark:text-sky-400">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <span className="font-mono text-sky-600 dark:text-sky-400 truncate min-w-0">
               Stage {currentStage} of 5: {progress?.stageName}
             </span>
-            <span className="font-mono">{progress?.percent ?? 15}%</span>
+            <span className="font-mono shrink-0">{progress?.percent ?? 15}%</span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div
@@ -103,16 +103,16 @@ export const AnalysisProgressModal: React.FC<AnalysisProgressModalProps> = ({
 
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{s.title}</div>
-                  <div className="text-[11px] opacity-80 truncate">{s.desc}</div>
+                  <div className="text-[11px] opacity-80 leading-snug">{s.desc}</div>
                 </div>
 
                 {isCurrent && (
-                  <span className="text-[10px] uppercase font-bold text-sky-600 dark:text-sky-400 animate-pulse font-mono">
+                  <span className="text-[10px] uppercase font-bold text-sky-600 dark:text-sky-400 animate-pulse font-mono shrink-0">
                     Processing
                   </span>
                 )}
                 {isDone && (
-                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 font-mono shrink-0">
                     Done
                   </span>
                 )}

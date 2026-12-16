@@ -53,20 +53,20 @@ export const PatientForm: React.FC<PatientFormProps> = ({
   }, [watch, onChange]);
 
   return (
-    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-      <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
-        <div>
+    <div className="p-4 sm:p-6 space-y-4">
+      <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-            Pediatric Patient Information
+            <UserCheck className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            <span>Pediatric Patient Information</span>
           </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Cohort categorization for pediatric normative baseline matching (3–5 years)
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4 text-xs">
         {/* Patient ID */}
         <div>
           <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -107,7 +107,7 @@ export const PatientForm: React.FC<PatientFormProps> = ({
             className="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/40"
             placeholder="4.0"
           />
-          <span className="text-[10px] text-slate-400">Target cohort: 3.0 to 5.0 years</span>
+          <span className="block text-[10px] text-slate-400 mt-1">Target cohort: 3.0 to 5.0 years</span>
         </div>
 
         {/* Gender */}

@@ -244,7 +244,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 Supports JPG, PNG, WebP up to 15MB.
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2">
                 <Button
                   type="button"
                   variant="primary"
@@ -253,6 +253,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     e.stopPropagation();
                     fileInputRef.current?.click();
                   }}
+                  className="w-full sm:w-auto justify-center"
                 >
                   Browse Files
                 </Button>
@@ -261,6 +262,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={handleOpenCamera}
+                  className="w-full sm:w-auto justify-center"
                 >
                   <Camera className="w-3.5 h-3.5 mr-1.5 text-sky-600 dark:text-sky-400" />
                   Capture with Camera
@@ -316,13 +318,14 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleOpenCamera}
                     title="Capture new photograph with camera"
+                    className="flex-1 sm:flex-initial justify-center"
                   >
                     <Camera className="w-3.5 h-3.5 mr-1" />
                     Camera
@@ -333,6 +336,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     size="sm"
                     onClick={() => fileInputRef.current?.click()}
                     title="Replace photograph"
+                    className="flex-1 sm:flex-initial justify-center"
                   >
                     <RefreshCw className="w-3.5 h-3.5 mr-1" />
                     Replace
@@ -343,7 +347,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     size="sm"
                     onClick={() => onImageChange(null)}
                     title="Remove photograph"
-                    className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
@@ -364,7 +368,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     {image.sizeKb > 1024 ? `${(image.sizeKb / 1024).toFixed(1)} MB` : `${image.sizeKb} KB`}
                   </strong>
                 </div>
-                <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <div className="col-span-2 sm:col-span-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
                   <span className="text-[10px] text-slate-400 block">Aspect Ratio</span>
                   <strong className="text-slate-800 dark:text-slate-200">
                     {(image.dimensions.width / image.dimensions.height).toFixed(2)} : 1
@@ -372,8 +376,8 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="w-4 h-4" />
+              <div className="flex items-start sm:items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
                 <span>Format verified for orthodontic lateral profile photogrammetry.</span>
               </div>
             </div>
