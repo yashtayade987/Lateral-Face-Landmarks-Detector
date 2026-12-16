@@ -154,11 +154,6 @@ export const NewAnalysis: React.FC = () => {
       return;
     }
 
-    if (!patientData?.guardianConsent) {
-      alert('Parental or guardian informed consent confirmation is required for pediatric records.');
-      return;
-    }
-
     setIsAnalyzing(true);
 
     try {
@@ -249,7 +244,7 @@ export const NewAnalysis: React.FC = () => {
         </div>
       </div>
 
-      {/* Section A: Patient Information & Pediatric Consent */}
+      {/* Section A: Patient Information */}
       <div className="bg-paper-white rounded-card shadow-lovi overflow-hidden">
         <PatientForm onChange={(vals) => setPatientData(vals)} />
       </div>

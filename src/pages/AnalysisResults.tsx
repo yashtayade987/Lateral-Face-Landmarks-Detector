@@ -62,7 +62,19 @@ export const AnalysisResults: React.FC = () => {
     if (currentAnalysis?.cameraMetadata?.distanceUnit) {
       setCameraDistanceUnit(currentAnalysis.cameraMetadata.distanceUnit);
     }
-  }, [currentAnalysis?.id]);
+    if (currentAnalysis?.approvedBy) {
+      setDoctorName(currentAnalysis.approvedBy);
+    }
+    if (currentAnalysis?.clinicalNotes) {
+      setApprovalNotes(currentAnalysis.clinicalNotes);
+    }
+  }, [
+    currentAnalysis?.id,
+    currentAnalysis?.cameraMetadata?.distance,
+    currentAnalysis?.cameraMetadata?.distanceUnit,
+    currentAnalysis?.approvedBy,
+    currentAnalysis?.clinicalNotes,
+  ]);
 
   const displayedMeasurements = React.useMemo(() => {
     const meas = currentAnalysis?.measurements || [];
@@ -227,7 +239,40 @@ export const AnalysisResults: React.FC = () => {
     setShowReportModal(true);
   };
 
+  const handleReanalyze = async () => {
+    const resetToVerify: FacialAnalysis = {
+      ...analysis,
+      status: 'awaiting_approval',
+      isApproved: false,
+      measurements: [],
+    };
+    await analysisService.saveAnalysis(resetToVerify);
+    setCurrentAnalysis(resetToVerify);
+    setApprovalFeedback(null);
+  };
+
   const handleApproveLandmarks = async () => {
+    if (isApproved) {
+      setApproving(true);
+      setApprovalFeedback(null);
+      try {
+        const updated: FacialAnalysis = {
+          ...analysis,
+          approvedBy: doctorName || currentUser?.name || analysis.approvedBy || 'Dr. Specialist',
+          clinicalNotes: approvalNotes,
+        };
+        await analysisService.saveAnalysis(updated);
+        setCurrentAnalysis(updated);
+        setApprovalFeedback('Clinical info updated.');
+        setShowApproveModal(false);
+      } catch (err: any) {
+        alert(`Update error: ${err?.message || err}`);
+      } finally {
+        setApproving(false);
+      }
+      return;
+    }
+
     if (!cameraDistance || cameraDistance <= 0) {
       alert('Please enter a valid distance between camera and person (e.g. 150 cm).');
       return;
@@ -356,19 +401,19 @@ export const AnalysisResults: React.FC = () => {
                 size="sm"
                 onClick={() => setShowApproveModal(true)}
                 className="text-xs whitespace-nowrap"
-                title="Re-approve landmarks & clinical notes"
+                title="Edit practitioner & clinical verification info"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-verified-green" />
-                Re-Approve
+                Edit Info
               </Button>
 
               {(isDoctor || isHospitalSubAdmin) && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate('/new-analysis')}
+                  onClick={handleReanalyze}
                   className="text-xs whitespace-nowrap"
-                  title="Upload new patient profile photograph"
+                  title="Return to Verify Landmarks & Calculate page"
                 >
                   <RefreshCw className="w-3.5 h-3.5 mr-1 text-lavender-mist" />
                   Reanalyze
@@ -415,7 +460,7 @@ export const AnalysisResults: React.FC = () => {
       {/* Main Symmetrical Two-Column Analysis Workspace (50% / 50% split) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* LEFT COLUMN: Large Facial Landmark Viewer (50%) */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 pb-2.5 border-b border-fog/50 min-h-[52px]">
             <div className="min-w-0">
               <h3 className="font-display font-medium text-base text-indigo-ink flex items-center gap-2">
@@ -437,7 +482,7 @@ export const AnalysisResults: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN: The 10 Facial Measurements or Step 1 Locked Panel (50%) */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           <div className="flex items-center justify-between pb-2.5 border-b border-fog/50 min-h-[52px]">
             <div>
               <h3 className="font-display font-medium text-base text-indigo-ink flex items-center gap-2">
@@ -455,9 +500,9 @@ export const AnalysisResults: React.FC = () => {
             </span>
           </div>
 
-          {/* Level 1: Workflow Stage & Measurement Filter Bar (min-h-[48px], matching ViewerToolbar) */}
+          {/* Level 1: Workflow Stage & Measurement Filter Bar (matched height & corners with ViewerToolbar) */}
           {isApproved ? (
-            <div className="min-h-[48px] px-3.5 py-2 rounded-card bg-paper-white shadow-lovi border border-fog/40 text-xs flex items-center justify-between gap-2">
+            <div className="min-h-[48px] lg:min-h-[86px] px-3.5 py-2 rounded-xl bg-paper-white shadow-lovi border border-fog/40 text-xs flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setMeasureFilter('all')}
@@ -499,7 +544,7 @@ export const AnalysisResults: React.FC = () => {
               </span>
             </div>
           ) : (
-            <div className="min-h-[48px] px-4 py-2.5 rounded-card bg-paper-white shadow-lovi border border-fog/40 text-xs flex items-center justify-between">
+            <div className="min-h-[48px] lg:min-h-[50px] px-4 py-2.5 rounded-xl bg-paper-white shadow-lovi border border-fog/40 text-xs flex items-center justify-between">
               <div className="flex items-center gap-2 truncate">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
                 <span className="font-display font-medium text-indigo-ink shrink-0">
@@ -518,7 +563,7 @@ export const AnalysisResults: React.FC = () => {
           )}
 
           {/* Level 2: Clinical Protocol Notice (min-h-[44px], matching Canvas Subheader) */}
-          <div className="min-h-[44px] px-3.5 py-2.5 rounded-card bg-paper-white shadow-lovi border border-fog/40 text-xs text-indigo-ink flex items-center justify-between">
+          <div className="min-h-[44px] px-3.5 py-2 rounded-xl bg-paper-white shadow-lovi border border-fog/40 text-xs text-indigo-ink flex items-center justify-between">
             <div className="flex items-center gap-2 truncate">
               {isApproved ? (
                 <>
@@ -548,9 +593,9 @@ export const AnalysisResults: React.FC = () => {
             </span>
           </div>
 
-          {/* Level 3: Main Area (h-[530px] on desktop lg+, natural stack/min-h on mobile) */}
+          {/* Level 3: Main Area (h-[620px] on desktop lg+ matching left canvas height & corners) */}
           {isApproved && analysis.measurements && analysis.measurements.length > 0 ? (
-            <div className="lg:h-[530px] lg:overflow-y-auto lg:pr-1 space-y-3">
+            <div className="lg:h-[620px] lg:overflow-y-auto lg:pr-1 space-y-3 rounded-2xl">
               {displayedMeasurements.map((m) => (
                 <MeasurementCard
                   key={m.id}
@@ -561,7 +606,7 @@ export const AnalysisResults: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="min-h-[440px] lg:h-[530px] rounded-card bg-paper-white shadow-lovi border border-fog/40 p-4 sm:p-6 flex flex-col justify-between gap-4 text-center">
+            <div className="min-h-[440px] lg:h-[620px] rounded-2xl bg-paper-white shadow-lovi border border-fog/40 p-4 sm:p-6 flex flex-col justify-between gap-4 text-center">
               {/* Top: Lock & Verification CTA */}
               <div className="space-y-3">
                 <div className="w-12 h-12 mx-auto rounded-full bg-bone border border-fog/50 flex items-center justify-center text-indigo-ink shadow-sm">
@@ -621,30 +666,6 @@ export const AnalysisResults: React.FC = () => {
               </div>
             </div>
           )}
-
-          {/* Level 4: Image Quality Confidence (positioned at the exact level of Anatomical Overlay Legend) */}
-          <div className="min-h-[52px] px-4 py-3 rounded-card bg-paper-white shadow-lovi border border-fog/40 text-xs flex flex-wrap items-center justify-between gap-3 text-indigo-ink">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-verified-green shrink-0" />
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-display font-medium text-indigo-ink uppercase tracking-wider">
-                  Image Quality Confidence
-                </span>
-                <span className="text-fog hidden sm:inline">•</span>
-                <span className="text-[11px] text-lavender-mist hidden sm:inline">
-                  Perpendicular profile angle & neutral lip posture verified
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2.5 shrink-0">
-              <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-tag bg-bone text-indigo-ink border border-fog/60">
-                IJCPD 2019
-              </span>
-              <span className="font-mono font-semibold text-verified-green text-xs px-2.5 py-0.5 rounded-tag bg-verified-green/10 border border-verified-green/20">
-                {analysis.imageQuality.confidenceScore}% Score
-              </span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -724,63 +745,76 @@ export const AnalysisResults: React.FC = () => {
         onCalibrationSaved={(updated) => {
           setCurrentAnalysis(updated);
           analysisService.saveAnalysis(updated);
+          if (updated.cameraMetadata?.distance) {
+            setCameraDistance(updated.cameraMetadata.distance);
+            setApprovalFeedback(
+              `Camera distance updated to ${updated.cameraMetadata.distance} ${updated.cameraMetadata.distanceUnit || 'cm'}. Linear measurements recalculated.`
+            );
+          }
+          if (updated.cameraMetadata?.distanceUnit) {
+            setCameraDistanceUnit(updated.cameraMetadata.distanceUnit);
+          }
         }}
       />
 
-      {/* Doctor Approval & Camera Distance Modal */}
+      {/* Doctor Approval & Camera Distance / Edit Info Modal */}
       <Modal
         isOpen={showApproveModal}
         onClose={() => setShowApproveModal(false)}
-        title="Verify Landmarks & Enter Camera Distance"
+        title={isApproved ? 'Edit Info' : 'Verify Landmarks & Enter Camera Distance'}
         maxWidth="md"
       >
         <div className="space-y-4 text-xs text-graphite">
-          <div className="p-4 rounded-xl bg-porcelain border border-fog/50 text-indigo-ink space-y-1">
-            <span className="font-display font-medium text-sm text-indigo-ink block">
-              Clinical Landmark Verification
-            </span>
-            <p className="text-xs text-graphite/80 leading-relaxed">
-              By confirming, you certify that all 10 anatomical landmarks localized on the profile photograph reflect the patient&apos;s true soft-tissue profile.
-            </p>
-          </div>
+          {!isApproved && (
+            <>
+              <div className="p-4 rounded-xl bg-porcelain border border-fog/50 text-indigo-ink space-y-1">
+                <span className="font-display font-medium text-sm text-indigo-ink block">
+                  Clinical Landmark Verification
+                </span>
+                <p className="text-xs text-graphite/80 leading-relaxed">
+                  By confirming, you certify that all 10 anatomical landmarks localized on the profile photograph reflect the patient&apos;s true soft-tissue profile.
+                </p>
+              </div>
 
-          {/* Camera Distance Input Field */}
-          <div className="p-4 rounded-xl bg-porcelain border border-fog/50 space-y-2">
-            <label className="block text-xs font-display font-medium text-indigo-ink">
-              Camera-to-Subject Distance: <span className="text-alert-rose">*</span>
-            </label>
-            <p className="text-[11px] text-lavender-mist">
-              Enter the measured distance between the camera lens and the subject during lateral photograph capture:
-            </p>
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              <div className="col-span-2">
-                <input
-                  type="number"
-                  min="10"
-                  max="10000"
-                  step="1"
-                  value={cameraDistance}
-                  onChange={(e) => setCameraDistance(parseFloat(e.target.value) || 0)}
-                  placeholder="e.g. 150"
-                  className="w-full px-3 py-2 rounded-xl border border-fog/60 bg-paper-white text-indigo-ink font-mono font-medium focus:outline-none focus:ring-2 focus:ring-indigo-ink/20"
-                />
+              {/* Camera Distance Input Field */}
+              <div className="p-4 rounded-xl bg-porcelain border border-fog/50 space-y-2">
+                <label className="block text-xs font-display font-medium text-indigo-ink">
+                  Camera-to-Subject Distance: <span className="text-alert-rose">*</span>
+                </label>
+                <p className="text-[11px] text-lavender-mist">
+                  Enter the measured distance between the camera lens and the subject during lateral photograph capture:
+                </p>
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className="col-span-2">
+                    <input
+                      type="number"
+                      min="10"
+                      max="10000"
+                      step="1"
+                      value={cameraDistance}
+                      onChange={(e) => setCameraDistance(parseFloat(e.target.value) || 0)}
+                      placeholder="e.g. 150"
+                      className="w-full px-3 py-2 rounded-xl border border-fog/60 bg-paper-white text-indigo-ink font-mono font-medium focus:outline-none focus:ring-2 focus:ring-indigo-ink/20"
+                    />
+                  </div>
+                  <div>
+                    <select
+                      value={cameraDistanceUnit}
+                      onChange={(e) => setCameraDistanceUnit(e.target.value as any)}
+                      className="w-full px-3 py-2 rounded-xl border border-fog/60 bg-paper-white text-indigo-ink font-medium focus:outline-none focus:ring-2 focus:ring-indigo-ink/20"
+                    >
+                      <option value="cm">cm (Centimetres)</option>
+                      <option value="m">m (Metres)</option>
+                      <option value="mm">mm (Millimetres)</option>
+                    </select>
+                  </div>
+                </div>
+                <span className="text-[10.5px] text-lavender-mist block font-mono">
+                  Standard clinical NHP distance is typically 150 cm (1.5 m).
+                </span>
               </div>
-              <div>
-                <select
-                  value={cameraDistanceUnit}
-                  onChange={(e) => setCameraDistanceUnit(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-xl border border-fog/60 bg-paper-white text-indigo-ink font-medium focus:outline-none focus:ring-2 focus:ring-indigo-ink/20"
-                >
-                  <option value="cm">cm (Centimetres)</option>
-                  <option value="m">m (Metres)</option>
-                  <option value="mm">mm (Millimetres)</option>
-                </select>
-              </div>
-            </div>
-            <span className="text-[10.5px] text-lavender-mist block font-mono">
-              Standard clinical NHP distance is typically 150 cm (1.5 m).
-            </span>
-          </div>
+            </>
+          )}
 
           <div>
             <label className="block text-xs font-display font-medium text-indigo-ink mb-1">
@@ -819,18 +853,18 @@ export const AnalysisResults: React.FC = () => {
               variant="primary"
               size="sm"
               onClick={handleApproveLandmarks}
-              disabled={approving || !cameraDistance || cameraDistance <= 0}
+              disabled={approving || (!isApproved && (!cameraDistance || cameraDistance <= 0))}
               className="font-semibold"
             >
               {approving ? (
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-paper-white border-t-transparent rounded-full animate-spin mr-1.5" />
-                  Calculating...
+                  {isApproved ? 'Saving...' : 'Calculating...'}
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-verified-green" />
-                  Confirm & Calculate
+                  {isApproved ? 'Save Info' : 'Confirm & Calculate'}
                 </>
               )}
             </Button>

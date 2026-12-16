@@ -4,7 +4,6 @@ import { LandmarkKey, FacialLandmark } from '../../types/landmark';
 import { MeasurementResult } from '../../types/measurement';
 import { useAppStore } from '../../store/useAppStore';
 import { ViewerToolbar } from './ViewerToolbar';
-import { LandmarkLegend } from './LandmarkLegend';
 import { aiService } from '../../services/aiService';
 import { analysisService } from '../../services/analysisService';
 import { Modal } from '../common/Modal';
@@ -155,6 +154,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
   const activeAnalysis = currentAnalysis && currentAnalysis.id === analysis.id ? currentAnalysis : analysis;
   const width = activeAnalysis.imageDimensions?.width || 800;
   const height = activeAnalysis.imageDimensions?.height || 1000;
+  const uiScale = Math.max(0.55, Math.max(width, height) / 620);
+  const lineStrokeW = 2 * uiScale;
   const isApproved = Boolean(
     activeAnalysis.isApproved ||
     (activeAnalysis.status === 'completed' &&
@@ -606,17 +607,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     return () => window.removeEventListener('click', handleWindowClick);
   }, [contextMenu]);
 
-  // Handle Wheel Zoom
-  const handleWheel = useCallback(
-    (e: React.WheelEvent) => {
-      e.preventDefault();
-      const zoomFactor = e.deltaY < 0 ? 0.15 : -0.15;
-      setZoom((prev) => prev + zoomFactor);
-    },
-    [setZoom]
-  );
-
-  // Refs synced each render for passive:false touch handlers (touch drag, pinch zoom, 1-finger pan)
+  // Refs synced each render for passive:false wheel & touch handlers (zoom, touch drag, pinch zoom, 1-finger pan)
   const displayedLandmarksRef = useRef(displayedLandmarks);
   const activeAnalysisRef = useRef(activeAnalysis);
   const getCoordsRef = useRef(getCoords);
@@ -736,7 +727,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
         const p = pinchStateRef.current;
 
         const rawZoom = p.startZoom * (dist / p.startDist);
-        const clampedZoom = Math.max(0.5, Math.min(5.0, Number(rawZoom.toFixed(2))));
+        const clampedZoom = Math.max(1.0, Math.min(5.0, Number(rawZoom.toFixed(2))));
 
         setZoom(clampedZoom);
         if (clampedZoom <= 1.0) {
@@ -803,6 +794,44 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
       e.preventDefault();
     };
 
+    const onWheel = (e: WheelEvent) => {
+      // Non-passive listener prevents webpage scrolling and browser Ctrl+wheel page zoom
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.deltaY === 0) return;
+
+      const currentZoom = zoomRef.current || 1;
+      const currentPan = panRef.current || { x: 0, y: 0 };
+      const rawZoom = e.ctrlKey
+        ? currentZoom * Math.exp(-e.deltaY * 0.01)
+        : currentZoom + (e.deltaY < 0 ? 0.15 : -0.15);
+      const nextZoom = Math.max(1.0, Math.min(5.0, Number(rawZoom.toFixed(2))));
+
+      if (nextZoom === currentZoom) return;
+
+      zoomRef.current = nextZoom;
+      setZoom(nextZoom);
+
+      if (nextZoom <= 1.0) {
+        const centered = { x: 0, y: 0 };
+        panRef.current = centered;
+        setPan(centered);
+      } else {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const focalU = (e.clientX - cx - currentPan.x) / currentZoom;
+        const focalV = (e.clientY - cy - currentPan.y) / currentZoom;
+        const nextPan = {
+          x: e.clientX - cx - nextZoom * focalU,
+          y: e.clientY - cy - nextZoom * focalV,
+        };
+        panRef.current = nextPan;
+        setPan(nextPan);
+      }
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
     el.addEventListener('touchstart', onTouchStart, { passive: false });
     el.addEventListener('touchmove', onTouchMove, { passive: false });
     el.addEventListener('touchend', onTouchEndOrCancel);
@@ -811,6 +840,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
     el.addEventListener('gesturechange', preventNativeGesture, { passive: false });
 
     return () => {
+      el.removeEventListener('wheel', onWheel);
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEndOrCancel);
@@ -913,7 +943,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
       />
 
       {/* Active Measurement & Interaction Status Sub-header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/80 text-xs">
+      <div className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/80 text-xs">
         <div className="flex items-center gap-2">
           {isApproved && activeMeasurement ? (
             <>
@@ -974,15 +1004,13 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
       {/* Main Interactive Canvas Area */}
       <div
         ref={containerRef}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
         className={cn(
-          'relative w-full h-[380px] sm:h-[500px] lg:h-[620px] rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden select-none',
-          draggingLandmarkKey || isPinching || viewerSettings.zoom > 1 ? 'touch-none' : 'touch-pan-y',
+          'relative w-full h-[380px] sm:h-[500px] lg:h-[620px] rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden select-none touch-none overscroll-contain',
           draggingLandmarkKey
             ? 'cursor-grabbing'
             : isPanning
@@ -1061,7 +1089,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                       points={pts}
                       fill="none"
                       stroke={cp.color}
-                      strokeWidth={isCurSelected ? 3.5 : 2}
+                      strokeWidth={lineStrokeW}
                       strokeDasharray={isCurSelected ? 'none' : '4 3'}
                       opacity={isCurSelected ? 1 : 0.6}
                       className={
@@ -1092,7 +1120,7 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                       x2={p2.x}
                       y2={p2.y}
                       stroke={line.color || '#38bdf8'}
-                      strokeWidth={2.5}
+                      strokeWidth={lineStrokeW}
                       strokeDasharray={line.style === 'dashed' ? '6 4' : 'none'}
                       strokeLinecap="round"
                       opacity={0.95}
@@ -1110,9 +1138,9 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
                   return (
                     <g>
-                      <line x1={g.x} y1={g.y} x2={sn.x} y2={sn.y} stroke="#38bdf8" strokeWidth="2.5" />
-                      <line x1={sn.x} y1={sn.y} x2={pog.x} y2={pog.y} stroke="#38bdf8" strokeWidth="2.5" />
-                      <circle cx={sn.x} cy={sn.y} r={14} fill="none" stroke="#0284c7" strokeWidth="1.5" strokeDasharray="3 3" opacity={0.8} />
+                      <line x1={g.x} y1={g.y} x2={sn.x} y2={sn.y} stroke="#38bdf8" strokeWidth={lineStrokeW} />
+                      <line x1={sn.x} y1={sn.y} x2={pog.x} y2={pog.y} stroke="#38bdf8" strokeWidth={lineStrokeW} />
+                      <circle cx={sn.x} cy={sn.y} r={14} fill="none" stroke="#0284c7" strokeWidth={lineStrokeW} strokeDasharray="3 3" opacity={0.8} />
                       <text
                         x={sn.x - 50}
                         y={sn.y + 5}
@@ -1137,13 +1165,13 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
                   return (
                     <g>
-                      <line x1={cm.x} y1={cm.y} x2={sn.x} y2={sn.y} stroke="#0d9488" strokeWidth="2.5" />
-                      <line x1={sn.x} y1={sn.y} x2={ls.x} y2={ls.y} stroke="#0d9488" strokeWidth="2.5" />
+                      <line x1={cm.x} y1={cm.y} x2={sn.x} y2={sn.y} stroke="#0d9488" strokeWidth={lineStrokeW} />
+                      <line x1={sn.x} y1={sn.y} x2={ls.x} y2={ls.y} stroke="#0d9488" strokeWidth={lineStrokeW} />
                       <path
                         d={`M ${cm.x - 12} ${cm.y} Q ${sn.x} ${sn.y} ${ls.x - 10} ${ls.y}`}
                         fill="none"
                         stroke="#0d9488"
-                        strokeWidth="2"
+                        strokeWidth={lineStrokeW}
                         strokeDasharray="2 2"
                       />
                       <text
@@ -1173,11 +1201,9 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                   const isActive = isApproved && activeLandmarkKeys.has(lm.id);
                   const isHovered = hoveredPoint?.id === lm.id;
                   const isDraggingThis = draggingLandmarkKey === lm.id;
-                  const isCorrected = lm.isManuallyCorrected;
 
                   // Stage 1 (Before Verify Landmarks): ONLY small ~5px circular markers, uniform style
                   if (!isApproved) {
-                    const uiScale = Math.max(0.55, Math.max(width, height) / 620);
                     const markerRadius = (isDraggingThis ? 3.4 : isHovered ? 3.1 : 2.3) * uiScale;
                     const strokeW = (isDraggingThis || isHovered ? 1.1 : 0.85) * uiScale;
                     const touchHitRadius = Math.max(markerRadius * 4.2, 14 * uiScale);
@@ -1240,16 +1266,8 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                     );
                   }
 
-                  // Stage 2 (Result view): Full markers & optional labels, WITHOUT animate-ping bubble effect
-                  const uiScale = Math.max(0.55, Math.max(width, height) / 620);
-                  const markerColor = isCorrected
-                    ? '#f59e0b'
-                    : isActive
-                      ? '#38bdf8'
-                      : '#06b6d4';
-
-                  const outerStrokeColor = isCorrected ? '#d97706' : '#ffffff';
-                  const diamondRadius = (isDraggingThis ? 3.8 : isActive ? 3.2 : isHovered ? 3.2 : 2.6) * uiScale;
+                  // Stage 2 (Result view): Full markers & optional labels, uniform style for AI & doctor-edited
+                  const markerColor = isActive ? '#38bdf8' : '#06b6d4';
                   const circleRadius = (isDraggingThis ? 3.4 : isActive ? 2.8 : isHovered ? 2.8 : 2.3) * uiScale;
                   const strokeW = (isActive || isHovered || isDraggingThis ? 1.15 : 0.85) * uiScale;
                   const touchHitRadius = Math.max(circleRadius * 4.2, 14 * uiScale);
@@ -1293,29 +1311,17 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
                         </g>
                       )}
 
-                      {/* Doctor-edited: Small amber diamond shape */}
-                      {isCorrected ? (
-                        <polygon
-                          points={`${coords.x},${coords.y - diamondRadius} ${coords.x + diamondRadius},${coords.y} ${coords.x},${coords.y + diamondRadius} ${coords.x - diamondRadius},${coords.y}`}
-                          fill="#f59e0b"
-                          fillOpacity={0.95}
-                          stroke={outerStrokeColor}
-                          strokeWidth={strokeW}
-                          className="transition-all duration-75"
-                        />
-                      ) : (
-                        /* Untouched AI prediction: Small cyan circle */
-                        <circle
-                          cx={coords.x}
-                          cy={coords.y}
-                          r={circleRadius}
-                          fill={markerColor}
-                          fillOpacity={0.95}
-                          stroke={outerStrokeColor}
-                          strokeWidth={strokeW}
-                          className="transition-all duration-75"
-                        />
-                      )}
+                      {/* Landmark circle (same style for AI-predicted and doctor-edited) */}
+                      <circle
+                        cx={coords.x}
+                        cy={coords.y}
+                        r={circleRadius}
+                        fill={markerColor}
+                        fillOpacity={0.95}
+                        stroke="#ffffff"
+                        strokeWidth={strokeW}
+                        className="transition-all duration-75"
+                      />
 
                       {/* Tiny inner dot */}
                       <circle
@@ -1327,28 +1333,23 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
 
                       {/* Landmark Name Label */}
                       {viewerSettings.showLabels && (
-                        <g transform={`translate(${coords.x + 8}, ${coords.y - 6})`}>
-                          <rect
-                            x="-2"
-                            y="-11"
-                            width={lm.abbreviation.length * 9 + 8}
-                            height="15"
-                            rx="3"
-                            fill="rgba(15, 23, 42, 0.88)"
-                            stroke={isCorrected ? '#10b981' : isActive ? '#38bdf8' : 'rgba(255,255,255,0.2)'}
-                            strokeWidth="0.8"
-                          />
-                          <text
-                            x="2"
-                            y="0"
-                            fill={isCorrected ? '#34d399' : isActive ? '#38bdf8' : '#e2e8f0'}
-                            fontSize="11"
-                            fontWeight="bold"
-                            fontFamily="monospace"
-                          >
-                            {lm.abbreviation}
-                          </text>
-                        </g>
+                        <text
+                          x={coords.x + circleRadius + 2.5 * uiScale}
+                          y={coords.y}
+                          fill={isActive ? '#38bdf8' : '#e2e8f0'}
+                          stroke="rgba(15, 23, 42, 0.85)"
+                          strokeWidth={1.2 * uiScale}
+                          paintOrder="stroke"
+                          strokeLinejoin="round"
+                          fontSize={5 * uiScale}
+                          fontWeight="bold"
+                          fontFamily="monospace"
+                          textAnchor="start"
+                          dominantBaseline="central"
+                          pointerEvents="none"
+                        >
+                          {lm.abbreviation}
+                        </text>
                       )}
                     </g>
                   );
@@ -1728,9 +1729,6 @@ export const ProfileCanvasViewer: React.FC<ProfileCanvasViewerProps> = ({
           </div>
         </Modal>
       )}
-
-      {/* Anatomical Overlay Legend */}
-      <LandmarkLegend isApproved={isApproved} />
     </div>
   );
 };

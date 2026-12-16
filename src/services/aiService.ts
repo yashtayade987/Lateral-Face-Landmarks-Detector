@@ -367,12 +367,10 @@ export const aiService = {
   async saveCalibration(
     analysisId: string,
     calibration: {
-      distance?: number;
-      distance_unit?: 'mm' | 'cm' | 'm';
-      pixel_per_mm?: number;
-      reference_object_type?: string;
-      reference_object_size_mm?: number;
-      reference_pixel_length?: number;
+      camera_distance_val?: number;
+      camera_distance_unit?: 'mm' | 'cm' | 'm';
+      has_calibration?: boolean;
+      px_per_mm?: number;
     }
   ): Promise<AnalysisApiResponse> {
     const res = await fetch(`${ANALYSIS_API_BASE}/${analysisId}/calibration`, {

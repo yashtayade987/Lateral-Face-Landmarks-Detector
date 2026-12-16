@@ -52,12 +52,19 @@ export const ViewerToolbar: React.FC<ViewerToolbarProps> = ({
   } = useAppStore();
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-sm text-xs">
+    <div
+      className={cn(
+        'min-h-[48px] flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-sm text-xs',
+        isApproved ? 'lg:min-h-[86px]' : 'lg:min-h-[50px]'
+      )}
+    >
       {/* Zoom and Transform Controls */}
       <div className="flex items-center gap-1">
         <button
+          type="button"
           onClick={() => setZoom((z) => z + 0.2)}
-          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 transition-colors"
+          disabled={viewerSettings.zoom >= 5}
+          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors"
           title="Zoom In (+)"
         >
           <ZoomIn className="w-4 h-4" />
@@ -66,13 +73,16 @@ export const ViewerToolbar: React.FC<ViewerToolbarProps> = ({
           {Math.round(viewerSettings.zoom * 100)}%
         </span>
         <button
+          type="button"
           onClick={() => setZoom((z) => z - 0.2)}
-          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 transition-colors"
+          disabled={viewerSettings.zoom <= 1}
+          className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition-colors"
           title="Zoom Out (-)"
         >
           <ZoomOut className="w-4 h-4" />
         </button>
         <button
+          type="button"
           onClick={resetViewer}
           className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 transition-colors ml-1"
           title="Reset Zoom & Pan (100%)"

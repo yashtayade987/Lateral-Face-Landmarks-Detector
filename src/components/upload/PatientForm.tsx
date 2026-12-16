@@ -1,7 +1,7 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { Patient, Gender } from '../../types/patient';
-import { ShieldCheck, UserCheck, AlertCircle } from 'lucide-react';
+import { Gender } from '../../types/patient';
+import { UserCheck } from 'lucide-react';
 
 export interface PatientFormData {
   patientId: string;
@@ -9,8 +9,8 @@ export interface PatientFormData {
   age: number;
   gender: Gender;
   dateOfExamination: string;
-  guardianName: string;
-  guardianConsent: boolean;
+  guardianName?: string;
+  guardianConsent?: boolean;
   molarRelationship: 'Flush Terminal Plane' | 'Mesial Step' | 'Distal Step';
   clinicalNotes?: string;
 }
@@ -37,7 +37,7 @@ export const PatientForm: React.FC<PatientFormProps> = ({
     clinicalNotes: initialValues?.clinicalNotes || ''
   };
 
-  const { register, watch, formState: { errors } } = useForm<PatientFormData>({
+  const { register, watch } = useForm<PatientFormData>({
     defaultValues,
     mode: 'onChange'
   });
@@ -58,7 +58,7 @@ export const PatientForm: React.FC<PatientFormProps> = ({
         <div>
           <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-            Pediatric Patient Information & Consent
+            Pediatric Patient Information
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Cohort categorization for pediatric normative baseline matching (3–5 years)
@@ -164,37 +164,6 @@ export const PatientForm: React.FC<PatientFormProps> = ({
           className="w-full p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500/40"
           placeholder="e.g. Natural head position verified; no habit history; flush terminal plane bilaterally..."
         />
-      </div>
-
-      {/* Explicit Parental / Guardian Consent Confirmation */}
-      <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/80 space-y-2">
-        <div className="flex items-start gap-2.5">
-          <input
-            id="guardianConsent"
-            type="checkbox"
-            {...register('guardianConsent', { required: true })}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
-          />
-          <label htmlFor="guardianConsent" className="text-xs text-slate-800 dark:text-slate-200 font-medium cursor-pointer select-none">
-            <span className="font-bold flex items-center gap-1.5 text-sky-800 dark:text-sky-300">
-              <ShieldCheck className="w-4 h-4" />
-              Parental / Legal Guardian Consent Confirmed
-            </span>
-            I confirm that signed informed consent for photographic profile capture and research analysis has been obtained from the parent or legal guardian in accordance with pediatric ethics guidelines.
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 pl-0 sm:pl-6">
-          <input
-            type="text"
-            {...register('guardianName')}
-            className="h-8 px-2.5 rounded-md border border-sky-300 dark:border-sky-800 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
-            placeholder="Parent / Guardian Name or Relationship"
-          />
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center">
-            Verification record stored with encrypted metadata
-          </span>
-        </div>
       </div>
     </div>
   );
