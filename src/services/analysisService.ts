@@ -201,7 +201,7 @@ export const analysisService = {
           if (aiRes.id) resolvedAnalysisId = aiRes.id;
           modelVersion = aiRes.model_info?.model_id
             ? `${aiRes.model_info.model_id} (${aiRes.model_info.architecture || 'Roboflow Vision'})`
-            : 'Roboflow YOLO26n-Pose';
+            : 'Roboflow RF-DETR Keypoint';
           finalDimensions = aiRes.dimensions || finalDimensions;
 
           // Check if AI rejected the photograph

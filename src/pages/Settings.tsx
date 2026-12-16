@@ -23,7 +23,7 @@ export const Settings: React.FC = () => {
   const { theme, setTheme } = useThemeStore();
 
   const [apiUrl, setApiUrl] = useState(resolveApiBase() || '/api');
-  const [modelVersion, setModelVersion] = useState('Roboflow Serverless Workflow (YOLO26n-Pose)');
+  const [modelVersion, setModelVersion] = useState('Roboflow Serverless Workflow (RF-DETR Keypoint)');
   const [confidenceThreshold, setConfidenceThreshold] = useState(40);
   const [activeDataset, setActiveDataset] = useState('kerala_2019');
   const [unitSystem, setUnitSystem] = useState<'metric' | 'imperial'>('metric');

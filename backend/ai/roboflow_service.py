@@ -185,6 +185,7 @@ class RoboflowOrthodonticService:
     """
 
     def __init__(self):
+        self._active_workflow_model_id: Optional[str] = None
         self.reload_config()
         # In-memory deduplication cache: hash -> analysis result
         self._cache: Dict[str, Dict[str, Any]] = {}
@@ -204,7 +205,7 @@ class RoboflowOrthodonticService:
         self.workflow_id = os.environ.get("ROBOFLOW_WORKFLOW_ID", "").strip()
         self.api_key_transport = os.environ.get("ROBOFLOW_API_KEY_TRANSPORT", "header").strip()
         self.model_id = os.environ.get("ROBOFLOW_MODEL_ID", "latera-face-landmark-detection").strip()
-        self.model_version = os.environ.get("ROBOFLOW_MODEL_VERSION", "1").strip()
+        self.model_version = os.environ.get("ROBOFLOW_MODEL_VERSION", "2").strip()
         self.confidence_threshold = float(os.environ.get("ROBOFLOW_CONFIDENCE_THRESHOLD", "0.40"))
 
     def get_model_metadata(self) -> Dict[str, Any]:
@@ -212,11 +213,16 @@ class RoboflowOrthodonticService:
         self.reload_config()
         has_key = bool(self.api_key and not self.api_key.startswith("your_"))
         is_workflow = bool(has_key and self.workspace_name and self.workflow_id and INFERENCE_SDK_AVAILABLE)
+        workflow_provenance = (
+            f"Roboflow Workflow: {self.workflow_id} ({self._active_workflow_model_id})"
+            if self._active_workflow_model_id
+            else f"Roboflow Workflow: {self.workflow_id}"
+        )
         return {
             "model_id": f"Roboflow-{self.workflow_id[:24]}" if is_workflow else (f"Roboflow-{self.model_id}-v{self.model_version}" if has_key else "CephaMetrics-DiffGeo-v2.0"),
             "model_name": f"Roboflow Workflow ({self.workspace_name})" if is_workflow else (f"Roboflow {self.model_id} (v{self.model_version})" if has_key else "Calibrated Photogrammetry Engine"),
-            "architecture": "Roboflow Inference SDK (YOLO26n-Pose Workflow)" if is_workflow else ("Roboflow Computer Vision & Keypoint Detection API" if has_key else "Differential Profile Curvature & Geometric Tangent Engine"),
-            "provenance": f"Roboflow Workflow: {self.workflow_id}" if is_workflow else ("Roboflow Hosted Inference API with Orthodontic Alignment" if has_key else "Local Calibrated Computer Vision Pipeline (OpenCV/MediaPipe)"),
+            "architecture": "Roboflow Inference SDK (RF-DETR Keypoint Workflow)" if is_workflow else ("Roboflow Computer Vision & Keypoint Detection API" if has_key else "Differential Profile Curvature & Geometric Tangent Engine"),
+            "provenance": workflow_provenance if is_workflow else ("Roboflow Hosted Inference API with Orthodontic Alignment" if has_key else "Local Calibrated Computer Vision Pipeline (OpenCV/MediaPipe)"),
             "is_deep_learning_active": has_key,
             "roboflow_configured": has_key,
             "roboflow_model_id": self.model_id,
@@ -389,29 +395,52 @@ class RoboflowOrthodonticService:
         detected_landmarks: Dict[str, Any] = {}
 
         # The workflow response is typically a list containing prediction output:
-        # [{"predictions": {"image": {...}, "predictions": [...]}}]
+        # [{"predictions": {"image": {...}, "predictions": [...]}, "model_id": "..."}]
         predictions_data = None
         if isinstance(result, list) and len(result) > 0:
             first = result[0]
             if isinstance(first, dict):
                 predictions_data = first.get("predictions")
+                if first.get("model_id"):
+                    self._active_workflow_model_id = str(first.get("model_id"))
         elif isinstance(result, dict):
             predictions_data = result.get("predictions")
+            if result.get("model_id"):
+                self._active_workflow_model_id = str(result.get("model_id"))
 
+        scale_x = 1.0
+        scale_y = 1.0
         preds_list: List[Dict[str, Any]] = []
         if isinstance(predictions_data, dict):
+            wf_img = predictions_data.get("image") or {}
+            wf_w = float(wf_img.get("width") or 0)
+            wf_h = float(wf_img.get("height") or 0)
+            if wf_w > 0 and wf_h > 0 and orig_w > 0 and orig_h > 0:
+                scale_x = orig_w / wf_w
+                scale_y = orig_h / wf_h
             preds_list = predictions_data.get("predictions", [])
         elif isinstance(predictions_data, list):
             preds_list = predictions_data
 
-        for det in preds_list:
+        # Prefer the primary face detection (most keypoints, then highest confidence)
+        keypoint_dets = [d for d in preds_list if isinstance(d, dict) and d.get("keypoints")]
+        if keypoint_dets:
+            keypoint_dets.sort(
+                key=lambda d: (len(d.get("keypoints", [])), float(d.get("confidence", 0.0))),
+                reverse=True,
+            )
+            dets_to_parse = [keypoint_dets[0]]
+        else:
+            dets_to_parse = preds_list
+
+        for det in dets_to_parse:
             keypoints = det.get("keypoints", [])
             for kp in keypoints:
                 class_id = kp.get("class_id")
                 kp_class = str(kp.get("class", "")).lower().strip()
                 conf = float(kp.get("confidence", 0.95))
-                px = float(kp.get("x", 0.0))
-                py = float(kp.get("y", 0.0))
+                px = float(kp.get("x", 0.0)) * scale_x
+                py = float(kp.get("y", 0.0)) * scale_y
 
                 canon_id = None
                 if class_id is not None and 0 <= class_id < len(ROBOFLOW_KEYPOINT_INDEX_MAP):

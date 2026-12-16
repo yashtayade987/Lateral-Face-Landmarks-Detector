@@ -86,7 +86,7 @@ export function getRoboflowEnvConfig(): RoboflowConfig {
     workflowId: (process.env.ROBOFLOW_WORKFLOW_ID || '').trim(),
     apiKeyTransport: (process.env.ROBOFLOW_API_KEY_TRANSPORT || 'header').trim().toLowerCase(),
     modelId: (process.env.ROBOFLOW_MODEL_ID || 'latera-face-landmark-detection').trim(),
-    modelVersion: (process.env.ROBOFLOW_MODEL_VERSION || '1').trim(),
+    modelVersion: (process.env.ROBOFLOW_MODEL_VERSION || '2').trim(),
     confidenceThreshold: Number.isFinite(threshold) ? threshold : 0.4,
   };
 }
@@ -108,7 +108,7 @@ export function getModelMetadata(cfg: RoboflowConfig) {
       ? `Roboflow Workflow (${cfg.workspaceName})`
       : `Roboflow ${cfg.modelId} (v${cfg.modelVersion})`,
     architecture: isWorkflow
-      ? 'Roboflow Serverless Workflow (YOLO26n-Pose)'
+      ? 'Roboflow Serverless Workflow (RF-DETR Keypoint)'
       : 'Roboflow Hosted Inference API',
     provenance: isWorkflow
       ? `Roboflow Workflow: ${cfg.workflowId}`
@@ -373,8 +373,17 @@ export async function runRoboflowDetection(params: {
         ? predictionsBlock
         : [];
 
+      const keypointDets = predsList
+        .filter((d) => Array.isArray(d?.keypoints) && d.keypoints.length > 0)
+        .sort((a, b) => {
+          const lenDiff = (b.keypoints?.length || 0) - (a.keypoints?.length || 0);
+          if (lenDiff !== 0) return lenDiff;
+          return Number(b?.confidence ?? 0) - Number(a?.confidence ?? 0);
+        });
+      const detsToParse = keypointDets.length > 0 ? [keypointDets[0]] : predsList;
+
       const landmarks: Record<string, DetectedLandmarkPayload> = {};
-      for (const det of predsList) {
+      for (const det of detsToParse) {
         const keypoints = Array.isArray(det?.keypoints) ? det.keypoints : [];
         for (const kp of keypoints) {
           const canonId = resolveCanonicalId(kp?.class_id, kp?.class);
