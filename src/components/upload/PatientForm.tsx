@@ -126,14 +126,14 @@ export const PatientForm: React.FC<PatientFormProps> = ({
         </div>
 
         {/* Date of Examination */}
-        <div>
+        <div className="min-w-0">
           <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
             Examination Date <span className="text-rose-500">*</span>
           </label>
           <input
             type="date"
             {...register('dateOfExamination', { required: true })}
-            className="w-full h-9 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+            className="flex items-center w-full min-w-0 max-w-full h-9 px-3 appearance-none [&::-webkit-date-and-time-value]:text-left rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500/40"
           />
         </div>
 
