@@ -4,21 +4,29 @@ import heroPoster from '../../assets/hero-poster.png';
 interface HeroScrollVideoProps {
   activeVoicePrompt?: string;
   setActiveVoicePrompt?: (val: string) => void;
+  headerHeightMobile?: number;
+  headerHeightDesktop?: number;
+  scrollLengthMobile?: number;
+  children?: React.ReactNode;
 }
 
 const TOTAL_FRAMES = 94;
 
 /**
  * 60-120 FPS Ultra-Smooth Video Scroll Scrub Engine
- * - Plays smoothly like a real video while scrolling through all 94 continuous frames
- * - Zero jumping between keyframes
- * - Nearest-neighbor frame interpolation while frames stream in
- * - Seamless white background canvas integration
- * - Preloaded frame cache + Canvas hardware acceleration
+ * - On mobile (< 640px), pins the entire hero (headline + video) in place until 100% of the video scrolls
+ * - Preloaded 94-frame cache + hardware-accelerated canvas with iOS-primed MP4 fallback
  */
-export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
+export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = ({
+  headerHeightMobile = 56,
+  headerHeightDesktop = 64,
+  scrollLengthMobile = 280,
+  children,
+}) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const mobileStickyRef = useRef<HTMLDivElement>(null);
+  const desktopTrackRef = useRef<HTMLDivElement>(null);
+  const desktopStickyRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -93,6 +101,15 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
 
     let animId: number;
 
+    // Prime fallback video for iOS Safari so seeked frames paint immediately if frames are still loading
+    const prime = () => {
+      if (video) {
+        video.play().then(() => video.pause()).catch(() => {});
+      }
+    };
+    prime();
+    window.addEventListener('touchstart', prime, { once: true });
+
     // Draw initial poster frame immediately
     const posterImg = new Image();
     posterImg.src = heroPoster;
@@ -114,20 +131,17 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
       const dt = Math.min(64, time - lastTickRef.current);
       lastTickRef.current = time;
 
-      if (trackRef.current) {
-        const rect = trackRef.current.getBoundingClientRect();
-        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-        const isMobile = window.innerWidth < 640;
-        const headerOffset = isMobile ? 56 : 64;
-        const stickyHeight = stickyRef.current?.offsetHeight || Math.min(viewportHeight * 0.55, 480);
-
-        // Begin scrub smoothly on mobile as hero nears header, and travel full sticky duration
-        const startTop = isMobile ? Math.min(headerOffset + 100, viewportHeight * 0.22) : headerOffset;
-        const travelDistance = Math.max(220, rect.height - stickyHeight);
-        const totalSpan = travelDistance + Math.max(0, startTop - headerOffset);
-        const scrolled = startTop - rect.top;
-
-        targetProgressRef.current = Math.max(0, Math.min(1, scrolled / totalSpan));
+      const isMobile = window.innerWidth < 640;
+      if (isMobile && sectionRef.current && mobileStickyRef.current) {
+        const { top, height } = sectionRef.current.getBoundingClientRect();
+        const pinned = mobileStickyRef.current.offsetHeight;
+        const span = Math.max(220, height - pinned);
+        targetProgressRef.current = Math.max(0, Math.min(1, (headerHeightMobile - top) / span));
+      } else if (desktopTrackRef.current && desktopStickyRef.current) {
+        const { top, height } = desktopTrackRef.current.getBoundingClientRect();
+        const pinned = desktopStickyRef.current.offsetHeight;
+        const span = Math.max(220, height - pinned);
+        targetProgressRef.current = Math.max(0, Math.min(1, (headerHeightDesktop - top) / span));
       }
 
       // Responsive exponential easing for buttery video motion
@@ -185,51 +199,66 @@ export const HeroScrollVideo: React.FC<HeroScrollVideoProps> = () => {
 
     return () => {
       cancelAnimationFrame(animId);
+      window.removeEventListener('touchstart', prime);
     };
-  }, []);
+  }, [headerHeightMobile, headerHeightDesktop]);
 
   return (
-    <div
-      ref={trackRef}
-      className="relative w-full h-[100vh] min-h-[760px] sm:h-[180vh] sm:min-h-[1350px] select-none"
+    <section
+      ref={sectionRef}
+      style={{ ['--hero-scroll-len' as string]: `${scrollLengthMobile}svh` }}
+      className="relative w-full h-[var(--hero-scroll-len)] sm:h-auto select-none"
     >
-      {/* Sticky presentation stage positioned comfortably below the navigation header */}
+      {/* Mobile: full-viewport sticky stage holding both headline + video until video completes */}
       <div
-        ref={stickyRef}
-        className="sticky top-[56px] sm:top-[64px] w-full flex flex-col items-center overflow-hidden pt-0 sm:pt-4"
+        ref={mobileStickyRef}
+        className="sticky top-[56px] h-[calc(100svh-56px)] flex flex-col overflow-hidden bg-white sm:static sm:h-auto sm:block sm:overflow-visible"
       >
-        {/* Video Canvas Frame - Crops cleanly to center portrait+phone ([30%, 73%]) on phones so side labels never clip at screen edges */}
-        <div className="relative w-full flex items-center justify-center overflow-hidden">
-          <canvas
-            ref={canvasRef}
-            width={1920}
-            height={960}
-            className="w-[235vw] h-auto max-w-none shrink-0 -translate-x-[1.5%] sm:translate-x-0 sm:w-full sm:h-auto sm:max-w-full block select-none bg-white"
-            style={{ aspectRatio: '1920 / 960' }}
-          />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white via-white/70 to-transparent sm:hidden" />
+        {children && <div className="shrink-0 relative z-10">{children}</div>}
 
-          {/* Fallback All-Intra video element (kept in DOM with zero opacity so decoder stays active) */}
-          <video
-            ref={videoRef}
-            src="/hero-video.mp4"
-            poster={heroPoster}
-            playsInline
-            muted
-            preload="auto"
-            disablePictureInPicture
-            disableRemotePlayback
-            style={{
-              position: 'absolute',
-              opacity: 0,
-              pointerEvents: 'none',
-              width: 1,
-              height: 1,
-              zIndex: -1,
-            }}
-          />
+        {/* Desktop: dedicated scroll track & sticky video stage */}
+        <div
+          ref={desktopTrackRef}
+          className="flex-1 min-h-0 flex items-center justify-center sm:block sm:w-full sm:h-[180vh] sm:min-h-[1350px] sm:relative"
+        >
+          <div
+            ref={desktopStickyRef}
+            className="w-full h-full flex items-center justify-center sm:block sm:h-auto sm:sticky sm:top-[64px] sm:pt-4 overflow-hidden"
+          >
+            {/* Video Canvas Frame - Crops cleanly to center portrait+phone ([30%, 73%]) on phones so side labels never clip at screen edges */}
+            <div className="relative w-full h-full sm:h-auto flex items-center justify-center overflow-hidden">
+              <canvas
+                ref={canvasRef}
+                width={1920}
+                height={960}
+                className="h-full w-auto max-w-none max-h-[115vw] -translate-x-[1.5%] sm:translate-x-0 sm:w-full sm:h-auto sm:max-h-none sm:max-w-full block select-none bg-white"
+                style={{ aspectRatio: '1920 / 960' }}
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white via-white/70 to-transparent sm:hidden" />
+
+              {/* Fallback All-Intra video element (kept in DOM with zero opacity so decoder stays active) */}
+              <video
+                ref={videoRef}
+                src="/hero-video.mp4"
+                poster={heroPoster}
+                playsInline
+                muted
+                preload="auto"
+                disablePictureInPicture
+                disableRemotePlayback
+                style={{
+                  position: 'absolute',
+                  opacity: 0,
+                  pointerEvents: 'none',
+                  width: 1,
+                  height: 1,
+                  zIndex: -1,
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

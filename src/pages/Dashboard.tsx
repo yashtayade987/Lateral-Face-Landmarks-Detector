@@ -100,39 +100,36 @@ export const Dashboard: React.FC = () => {
           - Seamless, unified white canvas with zero visible boundaries
          ========================================================================= */}
       <div className="w-full bg-white pb-2 sm:pb-10">
-        {/* Section 1: Hero Headline (Centered container) */}
-        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 md:pt-4">
-          <section className="flex flex-col items-center text-center space-y-3 sm:space-y-4">
-            {/* Announcement Pill */}
-            <div className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-electric-violet/10 border border-electric-violet/20 shadow-xs hover:border-electric-violet/40 transition-all cursor-default">
-              <Sparkles className="w-3.5 h-3.5 text-lilac-accent animate-pulse shrink-0" />
-              <span className="text-[11px] sm:text-xs font-sans text-indigo-ink font-medium tracking-tight leading-snug">
-                {isAdmin
-                  ? 'System Administrator Workspace'
-                  : isHospitalSubAdmin
-                    ? `Hospital Admin: ${currentUser?.institution}`
-                    : isEducationalSubAdmin
-                      ? `College Admin: ${currentUser?.institution}`
-                      : 'AI Orthodontics is here!'}
-              </span>
-            </div>
+        {/* Section 1: Hero Headline + Scroll Scrub Video (pinned together on mobile until video finishes) */}
+        <HeroScrollVideo scrollLengthMobile={280}>
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-3 md:pt-4">
+            <section className="flex flex-col items-center text-center space-y-2.5 sm:space-y-4">
+              {/* Announcement Pill */}
+              <div className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-electric-violet/10 border border-electric-violet/20 shadow-xs hover:border-electric-violet/40 transition-all cursor-default">
+                <Sparkles className="w-3.5 h-3.5 text-lilac-accent animate-pulse shrink-0" />
+                <span className="text-[11px] sm:text-xs font-sans text-indigo-ink font-medium tracking-tight leading-snug">
+                  {isAdmin
+                    ? 'System Administrator Workspace'
+                    : isHospitalSubAdmin
+                      ? `Hospital Admin: ${currentUser?.institution}`
+                      : isEducationalSubAdmin
+                        ? `College Admin: ${currentUser?.institution}`
+                        : 'AI Orthodontics is here!'}
+                </span>
+              </div>
 
-            {/* Hero Headline Block */}
-            <div className="max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
-              <h1 className="font-display text-[34px] sm:text-5xl md:text-6xl lg:text-7xl font-normal text-indigo-ink tracking-tight leading-[1.02] sm:leading-[0.96]">
-                Science-backed<br />Orthodontic AI<br />you can trust
-              </h1>
-              <p className="text-sm sm:text-lg text-lavender-mist font-normal max-w-xl mx-auto leading-relaxed px-2 sm:px-0">
-                Focused on facial profile aesthetics and clinical precision
-              </p>
-            </div>
-          </section>
-        </div>
-
-        {/* SECTION 1 (CONT): HERO VIDEO */}
-        <div className="relative z-0 w-full -mt-4 sm:mt-0">
-          <HeroScrollVideo />
-        </div>
+              {/* Hero Headline Block */}
+              <div className="max-w-3xl mx-auto space-y-2 sm:space-y-3">
+                <h1 className="font-display text-[32px] sm:text-5xl md:text-6xl lg:text-7xl font-normal text-indigo-ink tracking-tight leading-[1.02] sm:leading-[0.96]">
+                  Science-backed<br />Orthodontic AI<br />you can trust
+                </h1>
+                <p className="text-sm sm:text-lg text-lavender-mist font-normal max-w-xl mx-auto leading-relaxed px-2 sm:px-0">
+                  Focused on facial profile aesthetics and clinical precision
+                </p>
+              </div>
+            </section>
+          </div>
+        </HeroScrollVideo>
 
         {/* SECTION 2: WORD-SYNCED LYRICS FEATURE BLOCK */}
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-0 sm:pt-6">
